@@ -34,6 +34,8 @@ Direct downloads:
 | Android on the emulator | Installed on `emulator-5582` and `MainActivity` came to the front showing "Connect to your Mac" (`docs/universal-connect/screens/android-release-first-run.png`). | live (emulator) |
 | Android on the physical phone (SM-A166P) | **Emulator only, phone pending.** `adb devices -l` listed only the emulator. | not run |
 
+- GitHub Actions `Release` run on tag `v1.0.0`: the `android`, `mac` and `release` jobs all concluded `success` on free runners (live, CI). It kept the hand-signed assets already on the release ("keeping the existing PersonalAgent-android.apk") instead of overwriting them.
+
 ## 3. Test and verify results
 
 - `node --test`: tests 1299, pass 1299, fail 0 [command]. `tests/direct-link.test.js` timed out once under full-suite load and passed alone and on rerun.
