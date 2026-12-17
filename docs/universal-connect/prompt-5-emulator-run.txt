@@ -1,0 +1,16 @@
+PASS connect from the phone path (status connected)
+PASS the Mac shows the record, home phone, adapter android-native, no token ({"id":"fixture-shop@phone","status":"connected"})
+PASS tools discovered on the phone (read_screen,scroll,go_back,tap,type_text,open_app)
+PASS opening the app without a command id is refused (I only open fixture shop for a command you give me.)
+PASS opening the app with the command id works
+PASS read tool returns the screen text ("Fixture shop\nBiryani 349\nCart: 0\nAdd to cart\nPlace order\nFixture Shop")
+PASS what the app showed is marked untrusted
+PASS act tool without approval is refused
+PASS act tool with the matching approval runs ({"ok":true,"untrusted":true,"needsFront":false,"data":"done"})
+PASS the app changed (cart is 1) ("Fixture shop\nBiryani 349\nCart: 1\nAdd to cart\nPlace order\nFixture Shop")
+PASS an approval for different arguments is refused
+PASS a tap is refused when another app is in front ({"ok":false,"code":"failed","message":"Another app is in front, so nothing was tapped.","next":"Try again"})
+PASS reading is refused when the app is not in front
+PASS after revoke the app is no longer reachable
+PASS the phone dropped the attachment
+ALL PASS emulator fixture

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Personal Agent</string>
+    <string name="ask_label">Ask agent</string>
+    <string name="ask_widget_description">Open the composer</string>
+    <style name="AgentTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#B4532F</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#FAF9F5</item>
+        <item name="android:statusBarColor">#FAF9F5</item>
+        <item name="android:navigationBarColor">#FAF9F5</item>
+    </style>
+    <string name="accessibility_description">Lets Personal Agent work inside the apps you attached as plugins: read the screen, tap, type and scroll for the commands you give. It asks you before paying, sending, posting or deleting, and never types passwords.</string>
+</resources>

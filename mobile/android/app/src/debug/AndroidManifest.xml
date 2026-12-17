@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug builds only: lets adb hand Hey Baby a sentence on an emulator with no microphone.
+         DUMP is held by the adb shell and by no ordinary app, so other apps cannot send one. -->
+    <application>
+        <receiver android:name=".DebugVoiceReceiver" android:exported="true" android:permission="android.permission.DUMP">
+            <intent-filter><action android:name="local.personalagent.android.DEBUG_VOICE" /></intent-filter>
+        </receiver>
+        <receiver android:name=".DebugJobReceiver" android:exported="true" android:permission="android.permission.DUMP">
+            <intent-filter><action android:name="local.personalagent.android.DEBUG_JOB" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Agent</title>
+<style>
+  :root { color-scheme: light dark; --bg: #faf9f5; --fg: #141413; --muted: #5e5d59; --line: #e3e0d5; --accent: #b4532f; --accent-text: #9a4527; --on-accent: #fff; --focus: #2f6db5; --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #262624; --fg: #faf9f5; --muted: #c2c0b6; --line: #4a4944; --accent: #d97757; --accent-text: #e8967a; --on-accent: #1f1e1d; --focus: #6fa3e0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 34rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  h1, h2 { font-family: var(--serif); font-weight: 500; line-height: 1.2; }
+  h1 { font-size: 2.1rem; margin: 0 0 .25rem; }
+  a { color: var(--accent-text); }
+  p { margin: .5rem 0; }
+  .muted { color: var(--muted); }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; margin: 1.25rem 0; background: color-mix(in srgb, var(--fg) 3%, var(--bg)); }
+  a.button { display: inline-block; min-height: 44px; padding: .65rem 1.1rem; border-radius: 10px; background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 500; }
+  a.button[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  ol { padding-left: 1.2rem; }
+  code { background: var(--line); padding: .1rem .35rem; border-radius: 5px; font-size: .9em; word-break: break-all; }
+  [hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .card { transition: opacity .15s ease; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Personal Agent</h1>
+  <p class="muted">Free and open source. No store, no subscription, no account.</p>
+  <p id="status" role="status" class="muted">Checking your device…</p>
+
+  <section id="android" class="card" hidden aria-labelledby="a-h">
+    <h2 id="a-h">Android</h2>
+    <p><a id="apk" class="button" href="#" aria-disabled="true">Download the app</a></p>
+    <ol>
+      <li>Open the downloaded file and allow installs from this source when Android asks.</li>
+      <li>Open Personal Agent and scan the code shown on your computer.</li>
+    </ol>
+    <p class="muted">Check the file: its SHA-256 is listed in <a id="sums" href="#">SHA256SUMS</a> on the release page.</p>
+  </section>
+
+  <section id="ios" class="card" hidden aria-labelledby="i-h">
+    <h2 id="i-h">iPhone and iPad</h2>
+    <p>Apple only allows apps outside the App Store through its own signing, so on iOS the free route is the web app.</p>
+    <ol>
+      <li>Open this page in Safari, tap Share, then Add to Home Screen.</li>
+      <li>Open it from your Home Screen and scan the code shown on your computer.</li>
+    </ol>
+    <p class="muted">Always-on “Hey Baby” is not possible on iOS. Use “Hey Siri, ask Personal Agent” once the native app is available.</p>
+  </section>
+
+  <section id="desktop" class="card" hidden aria-labelledby="d-h">
+    <h2 id="d-h">Install on your computer first</h2>
+    <p>On a Mac, paste this in Terminal:</p>
+    <p><code id="mac-command">PA_REPO=owner/repo sh -c "$(curl -fsSL https://raw.githubusercontent.com/owner/repo/main/scripts/install.sh)"</code></p>
+    <p>Windows is not supported yet; it is planned for a later version. The <a id="release" href="#">release page</a> lists what is available today. After installing on a Mac, open the app: it shows a code for your phone to scan.</p>
+    <h3>Opening this page on your phone</h3>
+    <p class="muted">Scan this code with your phone camera to open this page there.</p>
+    <div id="phone-qr"></div>
+  </section>
+</main>
+<script type="module">
+import { qrSvg } from "./qr.js";
+(() => {
+  const repo = new URLSearchParams(location.search).get("repo") || document.documentElement.dataset.repo || "";
+  const $ = id => document.getElementById(id);
+  const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+  const os = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && touch) ? "ios" : "desktop";
+  $(os).hidden = false;
+  if (os === "desktop") { try { $("phone-qr").innerHTML = qrSvg(location.href, { scale: 5, label: "Code that opens this page on your phone" }); } catch { $("phone-qr").hidden = true; } }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { $("status").textContent = "This page needs ?repo=owner/name to find the latest release."; return; }
+  $("release").href = `https://github.com/${repo}/releases/latest`;
+  $("mac-command").textContent = `PA_REPO=${repo} sh -c "$(curl -fsSL https://raw.githubusercontent.com/${repo}/main/scripts/install.sh)"`;
+  fetch(`https://api.github.com/repos/${repo}/releases/latest`).then(r => r.ok ? r.json() : Promise.reject()).then(release => {
+    const find = pattern => release.assets.find(asset => pattern.test(asset.name));
+    const apk = find(/\.apk$/), sums = find(/^SHA256SUMS$/);
+    if (apk) { $("apk").href = apk.browser_download_url; $("apk").removeAttribute("aria-disabled"); }
+    if (sums) $("sums").href = sums.browser_download_url;
+    $("status").textContent = `Latest version: ${release.tag_name}`;
+  }).catch(() => { $("status").textContent = "Could not reach GitHub. Open the release page instead."; });
+})();
+</script>
+</body>
+</html>

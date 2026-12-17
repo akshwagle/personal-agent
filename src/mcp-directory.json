@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "note": "Only services whose own documentation names the endpoint. sourceUrl is that documentation. via 'existing-connection' means the agent already signs in to this service another way (see src/google-connections.js).",
+  "entries": [
+    { "key": "swiggy", "names": ["swiggy", "swiggy food"], "title": "Swiggy Food", "publisher": "Swiggy", "endpoint": "https://mcp.swiggy.com/food", "sourceUrl": "https://mcp.swiggy.com/builders/docs/start/what-is-swiggy-mcp/", "access": "Production access is invite-based (Swiggy Builders Club)." },
+    { "key": "instamart", "names": ["instamart", "swiggy instamart"], "title": "Swiggy Instamart", "publisher": "Swiggy", "endpoint": "https://mcp.swiggy.com/im", "sourceUrl": "https://mcp.swiggy.com/builders/docs/start/what-is-swiggy-mcp/", "access": "Production access is invite-based (Swiggy Builders Club)." },
+    { "key": "dineout", "names": ["dineout", "swiggy dineout"], "title": "Swiggy Dineout", "publisher": "Swiggy", "endpoint": "https://mcp.swiggy.com/dineout", "sourceUrl": "https://mcp.swiggy.com/builders/docs/start/what-is-swiggy-mcp/", "access": "Production access is invite-based (Swiggy Builders Club)." },
+    { "key": "zomato", "names": ["zomato"], "title": "Zomato", "publisher": "Zomato", "endpoint": "https://mcp-server.zomato.com/mcp", "sourceUrl": "https://github.com/Zomato/mcp-server-manifest", "access": "Only some clients' return addresses are whitelisted." },
+    { "key": "github", "names": ["github"], "title": "GitHub", "publisher": "GitHub", "endpoint": "https://api.githubcopilot.com/mcp/", "sourceUrl": "https://github.com/github/github-mcp-server/blob/main/docs/remote-server.md", "access": "" },
+    { "key": "slack", "names": ["slack"], "title": "Slack", "publisher": "Slack", "endpoint": "https://mcp.slack.com/mcp", "sourceUrl": "https://docs.slack.dev/ai/slack-mcp-server/", "access": "Slack does not support dynamic client registration; an approved app is needed." },
+    { "key": "gmail", "names": ["gmail", "google mail"], "title": "Gmail", "publisher": "Google", "endpoint": "https://gmailmcp.googleapis.com/mcp/v1", "sourceUrl": "https://developers.google.com/workspace/guides/configure-mcp-servers", "via": "existing-connection", "connection": "google", "access": "" },
+    { "key": "drive", "names": ["google drive", "drive"], "title": "Google Drive", "publisher": "Google", "endpoint": "https://drivemcp.googleapis.com/mcp/v1", "sourceUrl": "https://developers.google.com/workspace/guides/configure-mcp-servers", "via": "existing-connection", "connection": "google", "access": "" },
+    { "key": "calendar", "names": ["google calendar", "calendar"], "title": "Google Calendar", "publisher": "Google", "endpoint": "https://calendarmcp.googleapis.com/mcp/v1", "sourceUrl": "https://developers.google.com/workspace/guides/configure-mcp-servers", "via": "existing-connection", "connection": "google", "access": "" }
+  ]
+}

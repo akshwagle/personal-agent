@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "gates": [
+    {
+      "id": "G1-baseline",
+      "dependsOn": [],
+      "checks": [
+        { "id": "agent-tests", "kind": "command", "run": ["npm", "test"] },
+        { "id": "baseline-browser", "kind": "live-local", "run": ["npm", "run", "test:browser", "--", "baseline"], "proof": ["chat-draft", "brief-download"] },
+        { "id": "inventory-browser", "kind": "live-local", "run": ["npm", "run", "test:browser", "--", "inventory"], "proof": ["mac-metadata", "profile-edit", "grant-revoke"] }
+      ]
+    },
+    {
+      "id": "G2-independent-work",
+      "dependsOn": ["G1-baseline"],
+      "checks": [
+        { "id": "workspace-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "work"], "proof": ["file-change", "executed-check", "download", "denied-scope", "keyboard"] },
+        { "id": "native-demo", "kind": "live-local", "run": ["npm", "run", "test:browser", "--", "native"], "proof": ["verified-demo-window", "native-voice-status"] },
+        { "id": "mac-permissions", "kind": "manual", "check": "On this Mac, verify Accessibility, selected window and region capture, Microphone, and on-device Speech Recognition individually. Check denial and revocation, then verify chat and local file work with the permissions off.", "proof": ["accessibility", "screen-recording", "microphone", "speech-recognition", "revocation"] }
+      ]
+    },
+    {
+      "id": "G3-durability",
+      "dependsOn": ["G1-baseline", "G2-independent-work"],
+      "checks": [
+        { "id": "restart-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "restart"], "proof": ["worker-restart", "pause-resume", "cancel", "usage-limit", "grant-revoke", "unique-scheduled-run"] },
+        { "id": "business-runner", "kind": "live-account", "check": "After the designated Business sign-in, run npm run codex:verify for harmless execution, progress, interruption and resumption on the official app-server.", "proof": ["business-account", "noninteractive", "events", "interrupt", "resume"] }
+      ]
+    },
+    {
+      "id": "G4-learning",
+      "dependsOn": ["G1-baseline", "G2-independent-work", "G3-durability"],
+      "checks": [
+        { "id": "learning-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "learning"], "proof": ["verified-correction", "traceable-memory", "named-workflow", "fresh-grant", "today", "edit-undo", "morning-brief", "project-writing-restore", "project-writing-context", "project-local-preferences", "morning-gmail-reply", "morning-connection-attention"] }
+      ]
+    },
+    {
+      "id": "G5-reelmind",
+      "dependsOn": ["G1-baseline", "G2-independent-work"],
+      "checks": [
+        { "id": "reelmind-suite", "kind": "command", "cwdEnv": "REELMIND_DIR", "run": ["npm", "run", "test:all"] },
+        { "id": "reelmind-browser", "kind": "fixture", "check": "Run both dashboard processes and the ReelMind Playwright handoff test with an isolated database and receiver.", "proof": ["two-reports", "same-revision", "owner-sign-in", "reject-zero", "approve-one", "duplicate-one", "stale-blocked", "delivery-recovered", "verified-agent-output"] },
+        { "id": "real-reel", "kind": "live-account", "check": "After the fixture passes, Aksh shares and reviews a real Reel and verifies the approved revision and task output.", "proof": ["real-reel", "reviewed-revision", "agent-receipt", "verified-task"] }
+      ]
+    },
+    {
+      "id": "G6-final-review",
+      "dependsOn": ["G1-baseline", "G2-independent-work", "G3-durability", "G4-learning", "G5-reelmind"],
+      "checks": [
+        { "id": "independent-review", "kind": "review", "check": "Review the permission boundary, worker recovery, exact revision handoff and gate coverage. Rerun the relevant suites and close any findings.", "proof": ["permissions", "durability", "handoff", "suites"] },
+        { "id": "clean-diff", "kind": "command", "run": ["git", "diff", "--check"] }
+      ]
+    },
+    {
+      "id": "G7-mobile-release",
+      "dependsOn": ["G1-baseline"],
+      "checks": [
+        { "id": "mobile-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile"], "proof": ["pairing", "one-receipt", "verification", "isolation", "inbox", "offline", "offline-shell", "generic-push", "slack-actions", "slack-direct", "slack-batch", "notification-sources", "android-notifications", "calendar-create", "gmail-send", "gmail-reply", "drive-folder", "drive-text", "drive-text-upload", "drive-file-share", "suggestion-alerts", "personalized-routine"] },
+        { "id": "mobile-github-draft-release-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "github-draft-release"], "proof": ["grant", "review", "receipt", "revocation"] },
+        { "id": "mobile-drive-file-share-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "drive-file-share"], "proof": ["grant", "review", "receipt"] },
+        { "id": "mobile-slack-exact-reply-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "slack-exact-reply"], "proof": ["policy", "intent", "receipt", "privacy"] },
+        { "id": "mobile-slack-reply-handoff-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "slack-reply-handoff"], "proof": ["scope", "review", "receipt", "revocation", "approval-alert"] },
+        { "id": "mobile-slack-read-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "slack-read"], "proof": ["grant", "review", "receipt", "revocation"] },
+        { "id": "mobile-mac-file-share-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "mac-file-share"], "proof": ["scope", "receipt", "authority", "revocation", "inbox"] },
+        { "id": "mobile-offline-first-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "offline-first"], "proof": ["saved-today", "queued-command", "exactly-once", "held-card", "said-at"] },
+        { "id": "mobile-direct-link-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "direct-link"], "proof": ["asset-origin", "pairing", "safe-command", "large-file", "reconnect", "exactly-once", "counters"] },
+        { "id": "mobile-link-live-local", "kind": "live-local", "check": "Pair the installed worker and the app by QR through the deployed signaling Worker. Verify the direct encrypted link, one paired harmless checked command, duplicate receipt recovery, mobile-only route isolation and device revocation.", "proof": ["direct-link", "service-isolation", "same-task", "revocation"] },
+        { "id": "closed-lid-phone", "kind": "manual", "check": "On the paired physical phone over cellular, check a task and a scheduled occurrence with the powered Mac docked and closed. Repeat after overnight idle and after restart and unlock.", "proof": ["private-https", "cellular", "closed-lid", "overnight", "login-recovery", "one-occurrence", "revoke"] },
+        { "id": "physical-phone-notifications", "kind": "manual", "check": "Import a reminder from the Personal Agent Android app into the phone calendar, confirm the calendar alarm with the Mac offline, and clean up the test reminder.", "proof": ["android-calendar-import", "offline-calendar", "cleanup"] }
+      ]
+    },
+    {
+      "id": "G8-app-connections",
+      "dependsOn": ["G1-baseline"],
+      "checks": [
+        { "id": "connections-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "connections"], "proof": ["keyboard", "reflow", "setup", "consent", "exact-read", "slack-reply", "slack-post", "slack-dm", "gmail-send", "gmail-reply-target", "calendar-create", "github-review-scope"] },
+        { "id": "slack-channel-directory-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "slack-channel-directory"], "proof": ["directory", "isolation", "approval"] },
+        { "id": "slack-channel-directory-live", "kind": "live-account", "check": "In the installed Mac dashboard, load channel metadata for both authorized Slack workspaces and verify selecting one channel still requires approval for its history and date range.", "proof": ["workspaces", "selection", "boundary"] },
+        { "id": "github-exact-issue-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-exact-issue"], "proof": ["scope", "read", "receipt"] },
+        { "id": "github-issue-branch-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-issue-branch"], "proof": ["eligibility", "review", "approval", "artifact"] },
+        { "id": "github-issue-publication-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-issue-publication"], "proof": ["eligibility", "review", "approval", "revoke"] },
+        { "id": "slack-batch-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "slack-batch"], "proof": ["eligibility", "review", "approval", "receipts"] },
+        { "id": "github-branch-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-branch"], "proof": ["setup", "review", "approval", "receipt", "readback"] },
+        { "id": "github-draft-pr-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-draft-pr"], "proof": ["eligibility", "review", "approval", "receipt"] },
+        { "id": "github-pr-checks-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-pr-checks"], "proof": ["eligibility", "approval", "results", "partial"] },
+        { "id": "github-pr-merge-check-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-pr-merge-check"], "proof": ["setup", "review", "approval", "receipt"] },
+        { "id": "github-draft-release-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-draft-release"], "proof": ["setup", "review", "approval", "receipt"] },
+        { "id": "github-repository-description-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-repository-description"], "proof": ["setup", "review", "approval", "receipt", "unconfirmed"] },
+        { "id": "drive-folder-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "drive-folder"], "proof": ["setup", "approval", "receipt"] },
+        { "id": "drive-text-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "drive-text"], "proof": ["review", "approval", "receipt"] },
+        { "id": "drive-text-upload-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "drive-text-upload"], "proof": ["review", "approval", "receipt"] },
+        { "id": "drive-file-share-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "drive-file-share"], "proof": ["review", "approval", "receipt", "reconciliation"] },
+        { "id": "github-issue-comment-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-issue-comment"], "proof": ["review", "approval", "receipt"] },
+        { "id": "github-issue-label-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-issue-label"], "proof": ["review", "approval", "receipt"] },
+        { "id": "github-pr-comment-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "github-pr-comment"], "proof": ["review", "approval", "receipt"] },
+        { "id": "google-account-connections", "kind": "live-account", "check": "Complete separate provider consents with the same designated Google email, then run an approved read for each app and verify disconnect and relink.", "proof": ["designated-account", "gmail", "contacts", "calendar", "drive", "disconnect"] },
+        { "id": "slack-workspace-connection", "kind": "live-account", "check": "Verify both linked read-only Slack user grants. Using separately approved channels and date windows, record one live history read per workspace and denial after revoking an authorized test binding.", "proof": ["workspaces", "newton-school-read", "nst-activities-read", "revoke"] },
+        { "id": "github-repository-connection", "kind": "live-account", "check": "Verify the account-wide read-only binding for the designated GitHub resource owner, a live receipt for one approved repository under that owner, and denial after unlinking an authorized test binding.", "proof": ["account", "resource-owner", "repository", "read", "revoke"] },
+        { "id": "calendar-mcp-read-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "calendar-mcp-read"], "proof": ["source", "approval", "receipt", "revoke"] },
+        { "id": "gmail-mcp-read-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "gmail-mcp-read"], "proof": ["source", "receipt", "followup", "revoke"] },
+        { "id": "drive-mcp-read-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "drive-mcp-read"], "proof": ["source", "scope", "receipt", "revoke"] },
+        { "id": "google-durable-oauth", "kind": "live-account", "check": "Pilot the designated account's separate eligible Desktop OAuth grant. Verify offline refresh beyond the External Testing expiry window, rejection of an expired or revoked grant, the connection-health message, reauthorization, and continued scoped read access.", "proof": ["project-mode", "offline-refresh", "expired-or-revoked", "reconnect", "existing-reads"] }
+      ]
+    },
+    {
+      "id": "G9-provider-writes",
+      "dependsOn": ["G8-app-connections"],
+      "checks": [
+        { "id": "slack-write-pilot", "kind": "live-account", "check": "Use an approved test message and exact destination. Verify the correct account, workspace, thread or conversation, provider receipt, duplicate protection and denial after revocation.", "proof": ["account", "workspace", "exact-destination", "message-receipt", "duplicate", "revoke"] },
+        { "id": "gmail-write-pilot", "kind": "live-account", "check": "Send a harmless exact approved email and verify the acting account, recipients, message ID and thread ID. Verify independently granted thread reads and denial after revocation.", "proof": ["sender", "recipient", "message-id", "thread-id", "separate-read", "revoke"] },
+        { "id": "calendar-write-pilot", "kind": "live-account", "check": "Verify one approved event and one version-checked change on the designated owned calendar. Check the exact dates, guests, reminders, requested notifications and receipt.", "proof": ["calendar", "event", "version", "exact-change", "notifications", "receipt"] },
+        { "id": "drive-write-pilot", "kind": "live-account", "check": "Verify a consented parent, one approved empty limited-access folder, and file creation, edit and sharing once those actions have supported transports. Record exact revisions and verified sharing access.", "proof": ["selected-parent", "folder-receipt", "file-receipt", "edit-revision", "sharing-access"] },
+        { "id": "contacts-write-pilot", "kind": "live-account", "check": "With a supported write transport, verify creation or selection of an exact test contact, the source revision and reviewed field change, and the saved values.", "proof": ["provider-transport", "contact", "source-revision", "approved-fields", "readback"] },
+        { "id": "github-write-pilot", "kind": "live-account", "check": "Use the approved test repository. Verify one reviewed branch and pull request, exact commit and checks, and one exact issue comment by the separate App. Verify credential scope and uncertain action handling.", "proof": ["repository", "branch-and-commit", "pull-request", "checks", "issue-comment", "credential-scope", "uncertain-dispatch"] }
+      ]
+    },
+    {
+      "id": "G10-personal-workflows",
+      "dependsOn": ["G4-learning", "G5-reelmind", "G7-mobile-release", "G8-app-connections"],
+      "checks": [
+        { "id": "personalized-brief-pilot", "kind": "live-account", "check": "Exercise the morning brief using the owner's selected project preferences, approved app evidence, an example writing style and a real edit. Verify source links, missing-connector handling, and a follow-up decision.", "proof": ["profile", "sources", "writing-example", "correction", "follow-up", "missing-connector"] },
+        { "id": "personalized-weekly-pilot", "kind": "manual", "check": "Verify a reviewed recurring ReelMind or project template, exact destination and paired phone. Confirm one real occurrence and receipt, private notifications, restart deduplication, and invalidation after edit or revocation.", "proof": ["approved-template", "destination", "paired-phone", "occurrence", "receipt", "restart", "invalidate"] }
+      ]
+    },
+    {
+      "id": "G11-installable-apps",
+      "dependsOn": ["G1-baseline", "G3-durability", "G7-mobile-release"],
+      "checks": [
+        { "id": "mac-desktop-app-fixture", "kind": "fixture", "run": ["node", "native/verify-desktop.mjs"], "proof": ["launch-services", "fixture-guard", "worker-pin", "owner-session", "dashboard-hydration", "wake-command", "file-chooser", "task", "receipt", "download", "exports", "reconnect"] },
+        { "id": "dashboard-owner-session-browser", "kind": "fixture", "run": ["npm", "run", "test:browser:owner"], "proof": ["initial-lock", "single-use", "tab-expiry", "server-revocation", "authenticated-download", "native-isolation", "deep-link"] },
+        { "id": "android-native-fixture", "kind": "fixture", "check": "Verify APK signing, launch the isolated Android fixture against a disposable Mac link fixture, and verify native code pairing, a checked task, relaunch and revocation.", "proof": ["apk", "link-pairing", "task-receipt", "relaunch", "revocation"] },
+        { "id": "android-native-route-recovery", "kind": "fixture", "check": "Interrupt only the isolated native app's link route. Restore it and verify the same pairing, a single checked task and the original download bytes.", "proof": ["link-pairing", "observed-outage", "same-receipt", "one-task"] },
+        { "id": "android-note-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "android-note"], "proof": ["paired-device", "checked-note", "receipt-recovery", "layout"] },
+        { "id": "mac-desktop-app", "kind": "live-local", "check": "Launch the installable macOS app from Finder and verify an actual harmless task, pause and resume, checked receipt, download, and reconnect after restarting the worker.", "proof": ["finder-launch", "task", "receipt", "download", "reconnect", "resume"] },
+        { "id": "android-native-app", "kind": "manual", "check": "Install a signed APK on the intended physical Android phone. With the Mac on its existing internet connection, pair privately over cellular and verify one command, approval, progress, and receipt on both apps. Switch Android to a different Wi-Fi network and verify the same pairing and task, offline recovery, and revocation.", "proof": ["signed-install", "private-cellular", "pairing", "same-task", "network-switch", "offline-reconnect", "revocation"] },
+        { "id": "android-native-notifications", "kind": "manual", "check": "Verify native Android notifications and authenticated Inbox routing on the signed app, including permission changes, owner review, completion, blocker, reminder, opted-in suggestion, and revocation.", "proof": ["native-push-delivery", "notification-permission", "generic-preview", "authenticated-link", "quiet-hours", "deduplication", "revocation"] }
+      ]
+    },
+    {
+      "id": "G12-convenience",
+      "dependsOn": ["G1-baseline", "G7-mobile-release", "G11-installable-apps"],
+      "checks": [
+        { "id": "intent-tests", "kind": "command", "run": ["node", "--test", "tests/intent.test.js"] },
+        { "id": "habits-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "habits"], "proof": ["opt-in", "quiet", "layout"] },
+        { "id": "install-page-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "install-page"], "proof": ["desktop", "qr", "android"] },
+        { "id": "models-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "models"], "proof": ["list", "approval", "key", "layout", "pairing", "away", "settings", "stop-switch"] },
+        { "id": "convenience-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "convenience"], "proof": ["ask-box", "auto-run", "confirmation", "setting", "voice-hook", "layout"] },
+        { "id": "mobile-convenience-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "convenience"], "proof": ["collapsed-picker", "auto-file", "confirm-send", "voice-hook", "file-upload"] },
+        { "id": "mobile-relay-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "relay"], "proof": ["pairing", "sealed-command", "habit-suggestions", "policy-and-layout"] },
+        { "id": "mac-wake-word", "kind": "manual", "check": "On the installed Mac app, turn on Hey Baby, allow Microphone and Speech Recognition, say a safe command and a send command. Verify one checked task for the safe command and a confirmation card for the send.", "proof": ["permission", "wake", "safe-command", "confirmation"] },
+        { "id": "android-wake-word", "kind": "manual", "check": "On the paired phone, turn on Hey Baby and allow Microphone, Notifications and Display over other apps. With the app in the background, say a safe command and verify the same task and receipt on the Mac. Say the same command near both devices and verify it runs once.", "proof": ["permission", "background-wake", "safe-command", "same-task", "duplicate"] }
+      ]
+    },
+    {
+      "id": "G13-direct-link",
+      "dependsOn": [
+        "G1-baseline",
+        "G7-mobile-release",
+        "G12-convenience"
+      ],
+      "checks": [
+        {
+          "id": "link-frames",
+          "kind": "command",
+          "run": [
+            "node",
+            "--test",
+            "tests/link-frames.test.js"
+          ]
+        },
+        {
+          "id": "link-seal-and-room",
+          "kind": "command",
+          "run": [
+            "node",
+            "--test",
+            "tests/link-seal.test.js",
+            "tests/signal-room.test.js"
+          ]
+        },
+        {
+          "id": "link-pairing",
+          "kind": "command",
+          "run": [
+            "node",
+            "--test",
+            "tests/link-pairing.test.js"
+          ]
+        },
+        {
+          "id": "direct-link-mac",
+          "kind": "command",
+          "run": [
+            "node",
+            "--test",
+            "tests/direct-link.test.js"
+          ]
+        },
+        {
+          "id": "link-chaos",
+          "kind": "command",
+          "run": [
+            "node",
+            "--test",
+            "tests/link-chaos.test.js"
+          ]
+        },
+        {
+          "id": "your-agents",
+          "kind": "command",
+          "run": [
+            "node",
+            "--test",
+            "tests/agents-manifest.test.js",
+            "tests/agents-a2a.test.js",
+            "tests/agents-mcp.test.js",
+            "tests/agents-router.test.js",
+            "tests/agents-routes.test.js",
+            "tests/agents-worker.test.js"
+          ]
+        },
+        {
+          "id": "direct-link-cellular",
+          "kind": "manual",
+          "check": "With Cloudflare deployed and the phone paired, turn Wi-Fi off on the phone and send a command and a 50 MB file over mobile data; verify both finish once. Put the Mac to sleep, send a command, wake it, and verify it ran once.",
+          "proof": [
+            "cellular-command",
+            "large-file",
+            "sleep-wake-once"
+          ]
+        },
+        {
+          "id": "lid-closed-battery",
+          "kind": "manual",
+          "check": "After installing the power helper, close the lid with the Mac on battery above the chosen level and verify it keeps working; repeat below the level and verify it sleeps.",
+          "proof": [
+            "above-level",
+            "below-level"
+          ]
+        },
+        {
+          "id": "hey-baby-app-closed",
+          "kind": "manual",
+          "check": "With the phone app swiped away say Hey Baby and a safe command; then quit the Mac app with the lid open and say it again; then say one command near both devices. Verify each runs the task and the shared command runs once.",
+          "proof": [
+            "phone-closed",
+            "mac-closed",
+            "runs-once"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "G14-full-access",
+      "dependsOn": ["G1-baseline", "G13-direct-link"],
+      "checks": [
+        { "id": "full-access-tests", "kind": "command", "run": ["node", "--test", "tests/access-policy.test.js", "tests/access-route.test.js", "tests/folder-reader.test.js", "tests/folder-request.test.js", "tests/gcp-reader.test.js", "tests/app-states.test.js", "tests/phone-apps.test.js", "tests/reach.test.js", "tests/fuzzy-intent.test.js", "tests/read-request.test.js", "tests/voice-route.test.js"] },
+        { "id": "mac-folder-prompt", "kind": "manual", "check": "On the Mac, allow a folder under Connections, Reads without asking, accept the macOS Files and Folders prompt, then say Hey Baby what is on my desktop. Verify the answer lists the folder and a file in .ssh or .env is never listed.", "proof": ["folder-allowed", "listing-answered", "secrets-hidden"] },
+        { "id": "gcp-sign-in", "kind": "manual", "check": "Run gcloud auth login on the Mac, allow Google Cloud under Reads without asking, then ask for your GCP projects from the phone. Verify the projects are listed and that deleting or spending asks first.", "proof": ["gcloud-signed-in", "projects-listed", "delete-asks"] },
+        { "id": "phone-apps", "kind": "manual", "check": "After reinstalling the app, tap Show my phone apps on my Mac and open Connections, Apps on this Mac. Verify the phone apps appear and a banking app waits for its category to be allowed.", "proof": ["phone-apps-listed", "banking-waits"] },
+        { "id": "mac-unreachable-line", "kind": "manual", "check": "Put the Mac to sleep, then quit Personal Agent on it, and open the phone app each time. Verify the phone says it is not answering, keeps commands waiting, and reconnects by itself when the Mac wakes.", "proof": ["clear-message", "commands-wait", "auto-reconnect"] }
+      ]
+    },
+    {
+      "id": "G15-market-gap",
+      "dependsOn": ["G1-baseline"],
+      "checks": [
+        { "id": "market-gap-tests", "kind": "command", "run": ["node", "--test", "tests/doctor.test.js", "tests/heartbeat.test.js", "tests/prompt-secrets.test.js"] },
+        { "id": "doctor-on-mac", "kind": "manual", "check": "On the Mac run npm run doctor. Verify node, python and runner each print ok, or print one plain fix that works.", "proof": ["doctor-output"] }
+      ]
+    },
+    {
+      "id": "G16-universal-agent",
+      "dependsOn": ["G1-baseline"],
+      "checks": [
+        { "id": "universal-agent-tests", "kind": "command", "run": ["node", "--test", "tests/prompt-rewriter.test.js", "tests/command-router.test.js", "tests/app-plugins.test.js", "tests/default-skills.test.js", "tests/completion-notice.test.js", "tests/device-apps.test.js", "tests/relay-commands-route.test.js", "tests/mac-speak.test.js", "tests/mac-notify-speak.test.js", "tests/conversation.test.js", "tests/phone-apps.test.js", "tests/phone-shell-assets.test.js", "tests/execution-ladder.test.js tests/mcp-client.test.js tests/compare-run.test.js tests/run-wiring.test.js tests/plugin-catalog.test.js tests/service-oauth.test.js tests/web-compare.test.js tests/web-reader.test.js"] },
+        { "id": "plugin-catalog-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "plugin-catalog"], "proof": ["list", "questions", "saved", "terms"] },
+        { "id": "biryani-live", "kind": "manual", "check": "Allow Accessibility on the phone. From the Mac say the food delivery biryani command with no card. Verify the agent asks anything unclear, shows one confirmation line, compares the options read only on the phone, orders nothing, and speaks a completion notice on the Mac.", "proof": ["biryani-run-receipt"] }
+      ]
+    },
+    {
+      "id": "G17-phone-drive",
+      "dependsOn": [],
+      "checks": [
+        { "id": "phone-drive", "kind": "command", "run": ["bash", ".goal-evidence/claude-handoff/phone-check.sh"] }
+      ]
+    },
+    {
+      "id": "G18-universal-connect",
+      "dependsOn": [],
+      "checks": [
+        { "id": "connection-core-tests", "kind": "command", "run": ["node", "--test", "tests/connection-record.test.js", "tests/connection-store.test.js", "tests/connection-broker.test.js", "tests/connection-sync.test.js", "tests/mcp-tools.test.js", "tests/mcp-adapter.test.js", "tests/mcp-adapters.test.js", "tests/mcp-directory.test.js", "tests/oauth-callback.test.js", "tests/connect-both-paths.test.js", "tests/connections-route.test.js", "tests/mac-sdef.test.js", "tests/mac-native.test.js", "tests/android-native.test.js", "tests/launch-guard.test.js", "tests/connect-view.test.js", "tests/command-broker-route.test.js", "tests/connect-fixture.test.js", "tests/one-step.test.js", "tests/one-step-run.test.js", "tests/one-step-suite.test.js", "tests/answer-memory.test.js", "tests/recipes.test.js", "tests/memory-route.test.js"] },
+        { "id": "connect-screens-browser", "kind": "fixture", "run": ["npm", "run", "test:browser", "--", "connect-screens"], "proof": ["list", "steps", "failures", "text"] },
+        { "id": "mobile-connect-screens-browser", "kind": "fixture", "run": ["npm", "run", "test:mobile", "--", "connect-screens"], "proof": ["list", "steps", "failures", "text"] }
+      ]
+    }
+]
+}

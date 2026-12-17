@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dictionary title="Finder Terminology">
+	<suite name="Finder Basics" code="fndr" description="Commonly-used Finder commands and objects">
+		<command name="reveal" code="miscmvis" description="Bring the specified Finder object to the front">
+			<direct-parameter type="specifier"/>
+		</command>
+		<command name="empty trash" code="fndrempt" description="Empty the trash"/>
+		<command name="eject" code="fndrejct" description="Eject the specified disk">
+			<direct-parameter type="specifier"/>
+		</command>
+		<command name="move to trash" code="fndrmtrs" description="Move to trash">
+			<direct-parameter type="specifier"/>
+		</command>
+		<command name="restart" code="fndrrest" description="Restart the computer"/>
+		<command name="activate" code="miscactv" description="Bring the application to the front"/>
+		<command name="make alias" code="fndrmkal" description="Create an alias">
+			<direct-parameter type="specifier"/>
+			<parameter name="to" code="to  " type="specifier" optional="yes"/>
+		</command>
+		<command name="update" code="fndrupdt" description="Update the display of the specified object">
+			<direct-parameter type="specifier"/>
+			<parameter name="necessity" code="nec?" type="boolean" optional="yes"/>
+		</command>
+		<class name="item" code="cobj" description="An item" plural="items">
+			<property name="name" code="pnam" type="text" description="the name of the item"/>
+			<property name="kind" code="kind" type="text" access="r"/>
+			<property name="size" code="ptsz" type="integer" access="r"/>
+			<property name="modification date" code="asmo" type="date" access="r"/>
+			<property name="comment" code="comt" type="text"/>
+		</class>
+		<class name="folder" code="cfol" description="A folder" inherits="container" plural="folders">
+			<property name="name" code="pnam" type="text"/>
+			<property name="id" code="ID  " type="text" access="r"/>
+		</class>
+		<class name="trash-object" code="trsh" description="Trash" plural="trash-objects">
+			<property name="name" code="pnam" type="text" access="r"/>
+		</class>
+	</suite>
+</dictionary>

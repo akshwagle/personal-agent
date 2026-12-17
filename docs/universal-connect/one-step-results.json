@@ -1,0 +1,148 @@
+{
+  "label": "fixture",
+  "target": "one sentence, at most one confirmation",
+  "met": 16,
+  "total": 20,
+  "rows": [
+    {
+      "text": "order a chicken biryani from Swiggy",
+      "task": "food",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "get me a veg thali from Zomato",
+      "task": "food",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "book a cab to the airport",
+      "task": "cab",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "book a cab to the airport and tell Dhiraj the time",
+      "task": "cab+message",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "order milk and eggs from Blinkit",
+      "task": "groceries",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "send Mom a message that I will be late",
+      "task": "message",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "message Dhiraj on WhatsApp that the cab is booked",
+      "task": "message",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "add dentist appointment to my calendar tomorrow 5pm",
+      "task": "calendar",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "what is on my calendar today",
+      "task": "calendar",
+      "taps": 1,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "list the files on my Desktop",
+      "task": "files",
+      "taps": 1,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "delete the old screenshots from Downloads",
+      "task": "files",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "make a note called groceries with milk and eggs",
+      "task": "notes",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "read my last note",
+      "task": "notes",
+      "taps": 1,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "buy the black running shoes on Amazon",
+      "task": "shopping",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "book a train ticket to Mumbai on Friday",
+      "task": "travel",
+      "taps": 2,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "find trains to Delhi tomorrow",
+      "task": "travel",
+      "taps": 1,
+      "met": true,
+      "cause": null
+    },
+    {
+      "text": "book a cab",
+      "task": "cab",
+      "taps": 2,
+      "met": false,
+      "cause": "Where should the cab go?"
+    },
+    {
+      "text": "order biryani from Rebel Foods",
+      "task": "food",
+      "taps": 2,
+      "met": false,
+      "cause": "Rebel Foods is not connected. Which app should I use, or connect it first?"
+    },
+    {
+      "text": "email my manager the report",
+      "task": "message",
+      "taps": 2,
+      "met": false,
+      "cause": "Who is manager? Say the name as it is in your contacts."
+    },
+    {
+      "text": "find me a flight to Goa next month",
+      "task": "travel",
+      "taps": 2,
+      "met": false,
+      "cause": "Which app should I use for flights?"
+    }
+  ]
+}

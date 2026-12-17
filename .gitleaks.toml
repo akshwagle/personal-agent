@@ -1,0 +1,6 @@
+# Every hit in these paths is a made-up value in a test (for example "ghp_000..." or "xoxp-fixture").
+title = "personal-agent"
+[extend]
+useDefault = true
+[allowlist]
+paths = ['''^tests/''', '''^scripts/verify-dashboard\.mjs$''', '''^src/security-suite\.js$''']

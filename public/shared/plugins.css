@@ -1,0 +1,125 @@
+/* Plugins list and sheet, shared by the phone page and the Mac dashboard. Colours come from the page's own tokens. */
+.plugin-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.plugin-card {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .85rem;
+  padding: .9rem 1rem;
+}
+.plugin-card + .plugin-card { border-top: 1px solid var(--border); }
+/* Logos keep a light tile in both themes: the vendor marks must not be recoloured. */
+.plugin-logo { width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 10px; background: #fff; object-fit: contain; }
+.plugin-name { margin: 0; font: 600 1rem/1.35 system-ui, -apple-system, sans-serif; }
+.plugin-about { margin: .1rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.plugin-card button { min-height: 44px; min-width: 5.75rem; padding-inline: .8rem; }
+
+.plugin-sheet, .catalog-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: auto 0 0;
+  padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  border: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  overflow-y: auto;
+}
+.plugin-sheet::backdrop, .catalog-sheet::backdrop { background: rgb(20 20 19 / 45%); }
+.plugin-sheet-header { display: flex; align-items: center; gap: .85rem; margin-bottom: .75rem; }
+.plugin-sheet-title { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+.plugin-account, .plugin-note { color: var(--muted); }
+.plugin-toggle { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; border-block: 1px solid var(--border); }
+.plugin-toggle input { width: 1.35rem; height: 1.35rem; min-height: 0; flex: 0 0 auto; }
+.plugin-failure, .plugin-danger { color: #8a2a22; }
+.plugin-failure:empty { display: none; }
+.plugin-command { margin: .75rem 0; padding: .75rem; border-radius: 10px; background: var(--surface-2); font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.plugin-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; margin-top: 1rem; }
+.plugin-sheet button, .plugin-sheet a.secondary, .catalog-sheet button { min-height: 44px; padding-inline: .9rem; }
+.plugin-sheet .plugin-danger, .catalog-sheet .plugin-danger { color: #8a2a22; }
+.plugin-extra { display: block; margin-block: .75rem 0; }
+
+.plugin-ask { width: 100%; margin-bottom: .75rem; }
+.connect-offer { margin: 0 0 1rem; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.connect-offer-question { margin: 0; font: 600 1rem/1.4 system-ui, -apple-system, sans-serif; }
+.connect-offer p { margin: .4rem 0 0; }
+.connect-offer-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .85rem; }
+.connect-offer-actions button { min-height: 44px; margin: 0; padding-inline: 1rem; }
+
+@media (prefers-color-scheme: dark) {
+  .plugin-failure, .plugin-sheet .plugin-danger, .catalog-sheet .plugin-danger { color: #ffb4ab; }
+}
+/* Room beside the list: the sheet slides to the trailing edge. */
+@media (min-width: 40rem) {
+  .plugin-sheet, .catalog-sheet { width: 26rem; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; border-radius: 20px 0 0 20px; }
+}
+
+.agent-heading { margin: 1.5rem 0 .5rem; font: 600 1rem/1.35 system-ui, -apple-system, sans-serif; }
+.agent-card { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: .5rem .85rem; padding: .9rem 1rem; overflow-wrap: anywhere; }
+.agent-card + .agent-card { border-top: 1px solid var(--border); }
+.agent-card .plugin-name, .agent-card .plugin-about { margin-block: 0; }
+.agent-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); font-weight: 600; }
+.agent-controls { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.agent-switch { display: flex; align-items: center; gap: .5rem; min-height: 44px; margin: 0; }
+.agent-switch input { width: 1.35rem; height: 1.35rem; min-height: 0; margin: 0; flex: 0 0 auto; }
+.agent-controls button { min-height: 44px; margin: 0; }
+.agent-add { min-height: 44px; margin-top: .75rem; padding-inline: 1rem; }
+.agent-choices, .agent-form { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .75rem; }
+.agent-field { display: flex; flex-direction: column; gap: .3rem; margin: 0; }
+.agent-section ul { margin: .3rem 0; padding-left: 1.1rem; }
+.agent-section h3, .agent-sheet h3 { margin: .8rem 0 0; font: 600 .95rem/1.35 system-ui, -apple-system, sans-serif; }
+.agent-sheet { overflow-wrap: anywhere; }
+.agent-notice { padding: .75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.agent-steps { margin: .4rem 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.agent-step-state { margin-left: .5rem; color: var(--muted); }
+.agent-sent, .agent-answer { margin: .2rem 0; white-space: pre-wrap; }
+.agent-sent { color: var(--muted); }
+.agent-answer { max-height: 15rem; overflow-y: auto; }
+.agent-approval { overflow-wrap: anywhere; }
+.agent-approval .plugin-command { max-height: 20rem; overflow-y: auto; }
+.agent-mentions { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .35rem; }
+.agent-mentions[hidden] { display: none; }
+.agent-mentions button { min-height: 44px; margin: 0; }
+
+/* Plugin catalog rows: tile, name with a verified mark, the description in full, source, and a + that shows on hover or focus. */
+.catalog-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: .85rem; padding: .9rem 1rem; cursor: pointer; }
+.catalog-row + .catalog-row { border-top: 1px solid var(--border); }
+.catalog-row:hover, .catalog-row:focus-within { background: var(--surface-2); }
+.catalog-tile { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); font: 600 1rem/1 system-ui, -apple-system, sans-serif; }
+.catalog-icon { display: inline-flex; vertical-align: -.15em; color: var(--muted); }
+/* The one-line connection status under a row's description, and the connect section of the sheet. */
+.catalog-status { margin: .15rem 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.catalog-status[data-state="connected"] { color: var(--text); }
+.connect-block { display: flex; flex-direction: column; gap: .75rem; margin: 0 0 1rem; padding: .9rem; border: 1px solid var(--border); border-radius: 12px; }
+.connect-status { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.connect-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+.connect-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; align-items: center; }
+.connect-step-label { overflow-wrap: anywhere; }
+.connect-step-state { color: var(--muted); font-size: .8125rem; }
+.connect-step.is-done .connect-step-state { color: var(--text); }
+.connect-step button { grid-column: 1 / -1; justify-self: start; }
+.connect-failure { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.connect-failure p { margin: 0; }
+.connect-actions { margin: 0; }
+.catalog-meta { margin: .15rem 0 0; color: var(--muted); font-size: .75rem; line-height: 1.4; overflow-wrap: anywhere; }
+.catalog-add { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: 0; padding-inline: .6rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); opacity: 0; }
+.catalog-row:hover .catalog-add, .catalog-row:focus-within .catalog-add, .catalog-add:focus-visible, .catalog-add.is-added { opacity: 1; }
+.catalog-add.is-added { color: var(--muted); font-size: .875rem; }
+/* Touch screens have no hover, so the + is always there. */
+@media (hover: none) { .catalog-add { opacity: 1; } }
+.catalog-form .agent-field select, .catalog-form .agent-field input { min-height: 44px; }
+.catalog-form .agent-field .plugin-failure { font-size: .875rem; }
+.catalog-filter { display: flex; flex-direction: column; gap: .3rem; margin: 0 0 .75rem; }
+.catalog-filter input { min-height: 44px; }
+.catalog-confirm { flex-direction: row; align-items: flex-start; gap: .6rem; }
+.catalog-confirm input { width: 1.35rem; height: 1.35rem; min-height: 0; flex: 0 0 auto; margin: 0; }
+.catalog-row[hidden] { display: none; }

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>local.personal-agent.bridge</string>
+    <key>CFBundleExecutable</key>
+    <string>PersonalAgentBridge</string>
+    <key>CFBundleName</key>
+    <string>Personal Agent Bridge</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Personal Agent uses the microphone when you choose to speak a task.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Personal Agent transcribes spoken tasks on this Mac.</string>
+</dict>
+</plist>

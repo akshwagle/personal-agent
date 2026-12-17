@@ -1,0 +1,109 @@
+{
+  "memory": {
+    "city": "Pune",
+    "home": "12 Park Road",
+    "pay": "gpay",
+    "contact.dhiraj": "Dhiraj",
+    "contact.mom": "Mom",
+    "pref.food": "swiggy",
+    "pref.cab": "uber"
+  },
+  "connected": [
+    "swiggy",
+    "zomato",
+    "uber",
+    "blinkit",
+    "whatsapp",
+    "calendar",
+    "finder",
+    "notes",
+    "amazon",
+    "irctc"
+  ],
+  "commands": [
+    {
+      "text": "order a chicken biryani from Swiggy",
+      "task": "food"
+    },
+    {
+      "text": "get me a veg thali from Zomato",
+      "task": "food"
+    },
+    {
+      "text": "book a cab to the airport",
+      "task": "cab"
+    },
+    {
+      "text": "book a cab to the airport and tell Dhiraj the time",
+      "task": "cab+message"
+    },
+    {
+      "text": "order milk and eggs from Blinkit",
+      "task": "groceries"
+    },
+    {
+      "text": "send Mom a message that I will be late",
+      "task": "message"
+    },
+    {
+      "text": "message Dhiraj on WhatsApp that the cab is booked",
+      "task": "message"
+    },
+    {
+      "text": "add dentist appointment to my calendar tomorrow 5pm",
+      "task": "calendar"
+    },
+    {
+      "text": "what is on my calendar today",
+      "task": "calendar"
+    },
+    {
+      "text": "list the files on my Desktop",
+      "task": "files"
+    },
+    {
+      "text": "delete the old screenshots from Downloads",
+      "task": "files"
+    },
+    {
+      "text": "make a note called groceries with milk and eggs",
+      "task": "notes"
+    },
+    {
+      "text": "read my last note",
+      "task": "notes"
+    },
+    {
+      "text": "buy the black running shoes on Amazon",
+      "task": "shopping"
+    },
+    {
+      "text": "book a train ticket to Mumbai on Friday",
+      "task": "travel"
+    },
+    {
+      "text": "find trains to Delhi tomorrow",
+      "task": "travel"
+    },
+    {
+      "text": "book a cab",
+      "task": "cab",
+      "expectMiss": "The destination is missing, so the agent has to ask one question."
+    },
+    {
+      "text": "order biryani from Rebel Foods",
+      "task": "food",
+      "expectMiss": "Rebel Foods is not a connected app, so the agent asks which app to use or to connect it."
+    },
+    {
+      "text": "email my manager the report",
+      "task": "message",
+      "expectMiss": "No contact named manager is remembered yet, so the agent asks once."
+    },
+    {
+      "text": "find me a flight to Goa next month",
+      "task": "travel",
+      "expectMiss": "No connected app can search flights, so the agent asks which app to use."
+    }
+  ]
+}

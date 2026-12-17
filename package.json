@@ -1,0 +1,41 @@
+{
+  "name": "personal-agent",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "codex:login": "node scripts/codex-account.mjs login",
+    "codex:status": "node scripts/codex-account.mjs status",
+    "codex:verify": "node scripts/verify-business.mjs",
+    "calendar:account": "node scripts/calendar-account.mjs",
+    "calendar:mcp-read-account": "node scripts/calendar-mcp-read-account.mjs",
+    "gmail:mcp-read-account": "node scripts/gmail-mcp-read-account.mjs",
+    "drive:mcp-read-account": "node scripts/drive-mcp-read-account.mjs",
+    "google:account": "node scripts/google-account.mjs",
+    "slack:account": "node scripts/slack-account.mjs",
+    "github:account": "node scripts/github-account.mjs",
+    "github:app": "node scripts/github-app-account.mjs",
+    "mobile:device": "node scripts/mobile-device.mjs",
+    "mobile:firebase": "node scripts/mobile-firebase.mjs",
+    "mobile:preflight": "node scripts/mobile-preflight.mjs",
+    "dashboard:ticket": "node scripts/dashboard-owner-ticket.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "service": "node scripts/agent-service.mjs",
+    "app:build": "sh native/build-desktop.sh",
+    "test": "node --test",
+    "test:browser": "node scripts/verify-dashboard.mjs",
+    "test:browser:owner": "node scripts/verify-dashboard-owner-session.mjs",
+    "test:mobile": "node scripts/verify-mobile.mjs",
+    "verify:goal": "node scripts/verify-goal.mjs"
+  },
+  "devDependencies": {
+    "ws": "8.23.1"
+  },
+  "dependencies": {
+    "node-datachannel": "0.33.7"
+  }
+}

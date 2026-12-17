@@ -1,0 +1,20 @@
+/* The command thread on the phone and the Mac. Colours come from the page's own tokens. */
+.thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin: .75rem 0; padding: 0; list-style: none; }
+.thread[hidden], .chips[hidden] { display: none; }
+.turn { display: grid; grid-template-columns: minmax(0, 1fr); gap: .45rem; scroll-margin-block: 5rem 14rem; }
+.turn.entering { animation: turn-in .16s ease-out; }
+@keyframes turn-in { from { opacity: 0; transform: translateY(6px); } }
+.turn-command { justify-self: end; max-width: 85%; margin: 0; padding: .6rem .9rem; border-radius: 18px 18px 4px 18px; background: var(--surface-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.turn-steps { margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .88rem; line-height: 1.6; }
+.turn-steps li { display: flex; align-items: center; gap: .5rem; }
+.turn-steps li::before { content: ""; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+.turn-steps li.current { color: var(--text); }
+.turn-steps li.current::before { background: var(--accent); animation: turn-pulse 1.2s ease-in-out infinite; }
+@keyframes turn-pulse { 50% { opacity: .25; } }
+.turn-reply { margin: 0; font-family: var(--serif); font-size: 1.05rem; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 20rem; overflow-y: auto; }
+.turn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.turn-actions .turn-stop, .turn-open { display: inline-flex; align-items: center; width: auto; min-height: 44px; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.chips .chip { width: auto; max-width: 100%; min-height: 44px; padding: .35rem .9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: .9rem; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.chips .chip:hover { background: var(--surface-2); }
+@media (prefers-reduced-motion: reduce) { .turn.entering, .turn-steps li.current::before { animation: none; } }

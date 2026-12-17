@@ -1,0 +1,22 @@
+# Signaling room and TURN credentials for the direct phone-Mac link. Cloudflare Workers Free plan only.
+# Deploying is an owner step: see README.md. Secrets (never in this file): OWNER_KEY (required to pair),
+# TURN_KEY_ID and TURN_KEY_API_TOKEN (optional).
+name = "personal-agent-signal"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+# room.js uses node:crypto (createHash, timingSafeEqual) so the same code runs in Node tests and in the Worker.
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+# SQLite-backed Durable Objects are the only kind available on the Free plan.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+# Keep request and message logs off: nothing here should be recorded.
+[observability]
+enabled = false

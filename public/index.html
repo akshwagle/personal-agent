@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Agent</title>
+  <link rel="stylesheet" href="/drawer.css">
+  <link rel="stylesheet" href="/plugins.css">
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/conversation.css">
+  <script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+  <a id="dashboard-skip" class="skip-link" href="#main" hidden>Skip to main content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <button id="menu-button" type="button" class="icon-button" aria-label="Open menu" data-tip="Open menu" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+      <div class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <h1>Personal Agent</h1>
+      <span id="wake-indicator" class="wake-indicator" data-state="off" hidden><span aria-hidden="true"></span><span id="wake-text">Listening for “Hey Baby”</span></span>
+      <span id="dashboard-connection" class="connection" hidden><span aria-hidden="true"></span>On this Mac</span>
+      <button id="owner-lock-button" class="text-button" type="button" hidden>Lock dashboard</button>
+    </div>
+  </header>
+  <main id="owner-login" class="shell owner-login" aria-labelledby="owner-login-heading" hidden>
+    <section class="card inset">
+      <h2 id="owner-login-heading">Unlock Personal Agent</h2>
+      <p id="owner-login-help" class="muted">Run <code>npm run dashboard:ticket</code> on this Mac and paste the one-time ticket below.</p>
+      <form id="owner-login-form" class="field-stack" autocomplete="off">
+        <label for="owner-ticket">Owner sign-in ticket</label>
+        <textarea id="owner-ticket" rows="3" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="owner-login-help" required></textarea>
+        <button id="owner-submit" type="submit" class="secondary">Unlock dashboard</button>
+      </form>
+      <p id="owner-status" class="muted" role="status" hidden></p>
+    </section>
+  </main>
+  <div id="dashboard-layout" class="shell dashboard-layout" hidden inert>
+    <div id="drawer" class="drawer" data-label="Dashboard sections" data-sidebar="(min-width: 64rem)" hidden>
+      <p data-drawer-footer>On this Mac</p>
+    </div>
+    <main id="main" tabindex="-1">
+      <p id="dashboard-error" class="error" role="alert" hidden></p>
+      <section id="sleep-warning" class="card" aria-label="Mac sleep" hidden>
+        <p id="sleep-warning-text" role="status"></p>
+        <button type="button" id="sleep-restore" hidden>Let the Mac sleep again</button>
+        <p id="sleep-restore-error" class="error" role="alert" hidden></p>
+      </section>
+      <div id="connect-offers" hidden></div>
+      <section class="today" id="today" tabindex="-1" aria-labelledby="today-heading">
+        <p id="greeting" class="greeting"></p>
+        <div class="section-title page-title">
+          <div><h2 id="today-heading">Today’s work</h2><time id="today-date"></time></div>
+          <div class="title-actions">
+            <button type="button" id="safety-toggle" class="secondary" aria-describedby="safety-status">Stop all work</button>
+            <a class="secondary" href="#prompt">Start a task</a>
+          </div>
+        </div>
+        <p id="safety-status" class="muted" role="status" hidden></p>
+        <p id="safety-error" class="error" role="alert" hidden></p>
+        <section id="first-run" class="card field-stack" aria-labelledby="first-run-title" hidden>
+          <h3 id="first-run-title">Set up in three steps</h3>
+          <ol class="setup-steps">
+            <li><strong>Pair your phone</strong><p><button type="button" id="first-run-pair" class="secondary">Show phone pairing</button></p></li>
+            <li><strong>Connect your apps</strong><p><a class="secondary" href="#plugins">Open Plugins</a></p></li>
+            <li><strong>Try a command</strong><p class="muted">The example only fills the box. You press Send.</p>
+              <button type="button" id="first-run-try" class="secondary">Fill the example</button></li>
+          </ol>
+          <button type="button" id="first-run-skip" class="text-button">Skip setup</button>
+        </section>
+        <ol id="conversation" class="thread" aria-label="Conversation" aria-live="polite" hidden></ol>
+        <section id="command-confirm" class="card confirm-card" aria-labelledby="command-confirm-summary" hidden>
+          <p id="command-confirm-kind" class="eyebrow"></p>
+          <h3 id="command-confirm-summary" tabindex="-1"></h3>
+          <dl id="command-confirm-fields" class="metadata"></dl>
+          <p id="command-confirm-note" class="muted"></p>
+          <div class="button-row">
+            <button id="command-confirm-run" class="primary" type="button">Review and run</button>
+            <button id="command-confirm-edit" class="secondary" type="button">Edit details</button>
+            <button id="command-confirm-cancel" class="text-button" type="button">Cancel</button>
+          </div>
+        </section>
+        <p id="quick-ask-status" class="muted" role="status"></p>
+        <p id="quick-ask-error" class="error" role="alert" hidden></p>
+        <dl class="stats">
+          <div><dt>Queued or running</dt><dd id="active-count">—</dd></div>
+          <div><dt>Completed today</dt><dd id="completed-count">—</dd></div>
+          <div><dt>Needs attention</dt><dd id="attention-count">—</dd></div>
+        </dl>
+        <div class="today-panels">
+          <details class="card today-panel" open>
+            <summary>Priorities and routines</summary>
+            <p id="today-priorities" class="body-text">Add priorities in Settings.</p>
+            <ul id="today-routines" class="info-list"></ul>
+          </details>
+          <details class="card today-panel" open>
+            <summary>Verification and feedback</summary>
+            <dl id="today-metrics" class="metadata"></dl>
+            <p id="today-summary" class="muted">Task checks and outcomes will appear here.</p>
+            <ul id="today-task-outcomes" class="info-list" aria-label="Recent task outcomes"></ul>
+          </details>
+          <details class="card today-panel" open>
+            <summary>Decisions and learning</summary>
+            <ul id="today-learning" class="info-list"></ul>
+            <p id="today-learning-empty" class="muted">Review results and changes will appear here.</p>
+          </details>
+          <details id="morning-brief" class="card today-panel">
+            <summary>Morning brief</summary>
+            <div class="field-stack">
+              <label for="morning-project">Project</label>
+              <select id="morning-project"><option value="shared">No assigned project</option></select>
+            </div>
+            <p id="morning-date" class="muted"></p>
+            <p id="morning-error" class="error" role="alert" hidden></p>
+            <section id="morning-connection-attention" aria-labelledby="morning-connection-heading" hidden>
+              <h3 id="morning-connection-heading">Connections to reconnect</h3>
+              <ul id="morning-connection-list" class="info-list"></ul>
+            </section>
+            <dl id="morning-sources" class="metadata"></dl>
+            <div id="morning-agenda" hidden>
+              <h3>Calendar</h3>
+              <ul id="morning-calendar" class="info-list"></ul>
+            </div>
+            <div id="morning-follow-up" hidden>
+              <h3>Follow-ups</h3>
+              <ul id="morning-follow-ups" class="entry-list"></ul>
+            </div>
+          </details>
+          <details id="project-digest" class="card today-panel">
+            <summary>Work digest</summary>
+            <div class="field-stack">
+              <label for="digest-project">Project</label>
+              <select id="digest-project"><option value="">All projects</option></select>
+              <label for="digest-source">Tasks</label>
+              <select id="digest-source"><option value="">All task sources</option><option value="reelmind">ReelMind handoffs</option></select>
+              <label for="digest-days">Period</label>
+              <select id="digest-days"><option value="1">Today</option><option value="7">Last 7 days</option></select>
+            </div>
+            <p id="digest-error" class="error" role="alert" hidden></p>
+            <dl id="digest-counts" class="metadata"></dl>
+            <ul id="digest-evidence" class="info-list" aria-label="Digest task evidence"></ul>
+          </details>
+          <details id="today-suggestions" class="card today-panel">
+            <summary>Suggestions</summary>
+            <ul id="suggestions-list" class="entry-list"></ul>
+            <p id="suggestions-empty" class="muted">No suggestions to review.</p>
+            <p id="suggestions-error" class="error" role="alert" hidden></p>
+            <h4 id="habit-heading">From your habits</h4>
+            <label for="habit-observe" class="checkbox-row"><input type="checkbox" id="habit-observe"> Learn from what I repeat. It stays on this Mac, and nothing shows in the first week.</label>
+            <p id="habit-summary" class="muted" role="status"></p>
+            <ul id="habit-list" class="entry-list" aria-label="Habit suggestions"></ul>
+            <p id="habit-error" class="error" role="alert" hidden></p>
+          </details>
+        </div>
+        <div id="command-chips" class="chips" role="group" aria-label="Suggestions" hidden></div>
+        <form id="quick-ask" class="ask-bar card" autocomplete="off">
+          <label for="quick-ask-text" class="sr-only">Ask your agent</label>
+          <textarea id="quick-ask-text" rows="2" maxlength="3000" required placeholder="Ask anything, like “remind me to call Dhiraj at 6pm” — or say “Hey Baby…”"></textarea>
+          <div id="quick-ask-menu" class="ask-menu" hidden>
+            <button id="quick-ask-attach" type="button" class="secondary">Attach a file</button>
+            <a class="secondary" href="#plugins">Choose a plugin</a>
+          </div>
+          <div class="ask-actions">
+            <button id="quick-ask-add" type="button" class="icon-button" aria-label="Attach a file or choose a plugin" data-tip="Attach a file or choose a plugin" data-tip-side="top" aria-expanded="false" aria-controls="quick-ask-menu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <p class="muted ask-hint">Your agent works out what you mean. Sends, posts and shares always ask first.</p>
+            <button id="quick-ask-submit" class="primary" type="submit">Send</button>
+          </div>
+        </form>
+      </section>
+      <section class="dashboard-section" id="chat" tabindex="-1" aria-labelledby="chat-heading">
+        <div class="section-title page-title">
+          <div><h2 id="chat-heading">Ask</h2><p>Type what you need. Open More options to pick a task type or context yourself.</p></div>
+          <a href="#connections" id="business-status" class="source">Checking Business…</a>
+        </div>
+        <form class="composer card" id="composer">
+          <label for="prompt" id="prompt-label">Ask your agent</label>
+          <textarea id="prompt" name="prompt" rows="3" required maxlength="3000" placeholder="What would you like to work on?"></textarea>
+          <label id="composer-project-label" for="composer-project" hidden>Project
+            <select id="composer-project" name="projectProfileId"><option value="">No project</option></select>
+          </label>
+          <details id="composer-options" class="scope-box composer-options">
+          <summary>More options</summary>
+          <div class="form-grid">
+            <label for="task-mode">Task type
+              <select id="task-mode" name="mode">
+                <option value="auto" selected>Understand automatically</option>
+                <option value="chat">Chat or draft</option>
+                <option value="workspace">Work on project files</option>
+                <option value="organize">Move a project file</option>
+                <option value="research">Public research</option>
+                <option value="calendar">Read my Google Calendar</option>
+                <option value="calendar-create">Create a Google Calendar event</option>
+                <option value="connection">Read a connected service</option>
+                <option value="external-action">Send a Slack message</option>
+                <option value="gmail-action">Send a Gmail message</option>
+                <option value="github-branch">Publish a GitHub branch</option>
+                <option value="github-issue-comment">Post a GitHub issue comment</option>
+                <option value="github-issue-label">Add a GitHub issue label</option>
+                <option value="github-pr-comment">Post a GitHub pull request comment</option>
+                <option value="github-pr-merge">Verify a GitHub pull request merge</option>
+                <option value="github-draft-release">Create a GitHub draft release</option>
+                <option value="github-repository-description">Update a GitHub repository description</option>
+                <option value="drive-folder">Create a limited-access Drive folder</option>
+                <option value="drive-text-upload">Create a Google Drive text file</option>
+                <option value="drive-text">Replace a Google Drive text file</option>
+                <option value="drive-file-share">Share a Google Drive text file</option>
+                <option value="native">Run a Mac demo action</option>
+              </select>
+            </label>
+            <label for="runner">Runner
+              <select id="runner" name="runner">
+                <option value="business" selected>ChatGPT Business</option>
+                <option value="ollama">Ollama · offline</option>
+                <option value="cloud">Free or own key · leaves this Mac</option>
+                <option value="local" disabled>Local typed action</option>
+              </select>
+            </label>
+          </div>
+          <details id="model-context" class="scope-box">
+            <summary>Choose task context</summary>
+            <label for="attachments">Task attachments</label>
+            <input id="attachments" name="attachments" type="file" accept=".txt,.md,.json,.csv,.js,.mjs,.cjs,.html,.css,.png,text/plain,image/png" multiple aria-describedby="attachment-help">
+            <p id="attachment-help" class="muted">Up to 5 attachments and 16 KB of text total. Business can use one selected PNG under 1 MB with your consent. Review the image before sending.</p>
+            <label class="choice"><input id="profile-context" type="checkbox"> Include my saved profile in this task</label>
+            <label class="choice"><input id="memory-context" type="checkbox"> Include relevant active memories</label>
+            <div id="composer-voice-fields" class="field-stack" hidden>
+              <label for="composer-voice">Project writing style for this draft</label>
+              <select id="composer-voice"><option value="">Use no saved writing style</option></select>
+              <p id="composer-voice-preview" class="body-text" hidden></p>
+            </div>
+          </details>
+          <label class="choice"><input id="business-understanding" type="checkbox" checked> Let ChatGPT Business understand unclear commands and run my chats without asking each time (command text only)</label>
+          </details>
+          <fieldset id="research-options" class="scope-box" hidden>
+            <legend>Approved public sources</legend>
+            <label for="research-urls">Public HTTPS page addresses, one per line</label>
+            <textarea id="research-urls" rows="3" maxlength="1600" spellcheck="false"></textarea>
+            <p class="muted">Use public links without access tokens.</p>
+            <label class="choice"><input id="research-grant" type="checkbox"> Allow this task to read these public pages</label>
+          </fieldset>
+          <fieldset id="calendar-options" class="scope-box" hidden>
+            <legend>Read-only Google Calendar</legend>
+            <label for="calendar-read-source">Calendar connection</label>
+            <select id="calendar-read-source" aria-describedby="calendar-status calendar-mcp-pilot">
+              <option value="rest">Standard Calendar connection</option>
+            </select>
+            <p id="calendar-status" class="muted" role="status"></p>
+            <p id="calendar-mcp-pilot" class="muted" hidden></p>
+            <button id="calendar-read-refresh" class="text-button" type="button">Refresh calendar connections</button>
+            <label for="calendar-start">Start in Mac local time</label>
+            <input id="calendar-start" type="datetime-local">
+            <label for="calendar-end">End in Mac local time</label>
+            <input id="calendar-end" type="datetime-local">
+            <p id="calendar-read-scope" class="muted" hidden></p>
+            <label class="choice"><input id="calendar-grant" type="checkbox" aria-describedby="calendar-read-scope"> Allow reading event titles and times for this window. Store the result locally.</label>
+          </fieldset>
+          <fieldset id="connection-options" class="scope-box" hidden>
+            <legend>Read-only connection</legend>
+            <label for="connection-service">Service</label>
+            <select id="connection-service" aria-describedby="connection-scope">
+              <option value="">Choose a connected service</option>
+            </select>
+            <p id="connection-scope" class="muted" role="status">Connect a service before reading it.</p>
+            <p><a href="#connections">Manage connections</a></p>
+            <div id="connection-query-wrap" class="field-stack" hidden>
+              <label id="connection-query-label" for="connection-query">Search prefix</label>
+              <input id="connection-query" type="text" maxlength="80" autocomplete="off">
+            </div>
+            <div id="slack-channel-directory" class="field-stack" hidden>
+              <div class="task-actions"><button id="slack-channel-find" type="button" class="secondary" aria-controls="slack-channel-results">Find channels</button></div>
+              <p id="slack-channel-status" class="muted" role="status" hidden></p>
+              <ul id="slack-channel-results" class="entry-list" aria-label="Slack channels in this workspace" hidden></ul>
+              <div class="task-actions"><button id="slack-channel-more" type="button" class="text-button" aria-controls="slack-channel-results" hidden>More channels</button></div>
+            </div>
+            <div id="connection-range" class="form-grid" hidden>
+              <label for="connection-start">Start in Mac local time
+                <input id="connection-start" type="datetime-local">
+              </label>
+              <label for="connection-end">End in Mac local time
+                <input id="connection-end" type="datetime-local">
+              </label>
+            </div>
+            <label id="gmail-read-threads-wrap" class="choice" hidden><input id="gmail-read-threads" type="checkbox"> Include thread IDs so I can choose a reply target</label>
+            <p id="gmail-read-pilot-note" class="muted" hidden>Gmail may omit some threads from the first page. Include thread IDs only if you want to select reply targets.</p>
+            <p id="drive-read-pilot-note" class="muted" hidden>The Drive MCP pilot shows one page of metadata for owned files whose titles start with the text you enter.</p>
+            <div id="github-read-issue-number-wrap" class="field-stack" hidden>
+              <label for="github-read-issue-number">Issue number (optional)</label>
+              <input id="github-read-issue-number" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false" aria-describedby="github-read-issue-hint" disabled>
+              <p id="github-read-issue-hint" class="muted">Enter the number from the issue URL. Leave blank for recent issue titles.</p>
+            </div>
+            <label id="github-read-reviews-wrap" class="choice" hidden><input id="github-read-reviews" type="checkbox"> Include direct pull request reviews requested from me</label>
+            <label id="connection-grant-wrap" class="choice" hidden><input id="connection-grant" type="checkbox"> Allow this scoped read and save the result locally</label>
+          </fieldset>
+          <fieldset id="external-action-options" class="scope-box" hidden>
+            <legend>Slack message</legend>
+            <label for="slack-operation">Message type</label>
+            <select id="slack-operation">
+              <option value="slack.reply">Reply to a thread</option>
+              <option value="slack.post">Post to a public channel</option>
+              <option value="slack.dm">Message an existing direct conversation</option>
+            </select>
+            <label for="slack-writer">Workspace and sender</label>
+            <select id="slack-writer" aria-describedby="slack-write-status">
+              <option value="">Choose a linked Slack writer</option>
+            </select>
+            <p id="slack-write-status" class="muted" role="status"></p>
+            <label id="slack-destination-label" for="slack-thread">Parent message link</label>
+            <input id="slack-thread" type="url" maxlength="240" autocomplete="off" spellcheck="false">
+            <div id="slack-recipient-wrap" class="field-stack" hidden>
+              <label for="slack-recipient">Recipient’s Slack member ID</label>
+              <input id="slack-recipient" maxlength="33" autocomplete="off" spellcheck="false">
+            </div>
+            <label id="slack-message-label" for="slack-reply">Final reply</label>
+            <textarea id="slack-reply" rows="4" maxlength="3000"></textarea>
+            <section id="slack-handoff" class="field-stack scope-box" aria-labelledby="slack-handoff-heading" hidden>
+              <h3 id="slack-handoff-heading">Approve on Android</h3>
+              <label for="slack-handoff-device">Paired phone for this reply</label>
+              <select id="slack-handoff-device" aria-describedby="slack-handoff-help"><option value="">Send from this Mac</option></select>
+              <p id="slack-handoff-help" class="muted">The selected phone receives the exact reply for review in its Inbox. Slack sends the reply only after you approve it.</p>
+              <p id="slack-handoff-status" class="muted" role="status" hidden></p>
+              <p id="slack-handoff-error" class="error" role="alert" hidden></p>
+              <div class="task-actions">
+                <button id="slack-handoff-stage" type="button" class="secondary" hidden>Send to phone for approval</button>
+                <button id="slack-handoff-check" type="button" class="text-button" hidden>Check phone approval</button>
+                <button id="slack-handoff-cancel" type="button" class="text-button" hidden>Cancel phone approval</button>
+                <button id="slack-handoff-new" type="button" class="text-button" hidden>Start a new reply</button>
+                <a id="slack-handoff-task" class="text-button" hidden>View approved task</a>
+              </div>
+            </section>
+            <label id="slack-single-grant" class="choice"><input id="slack-send-grant" type="checkbox"> <span id="slack-grant-label">Send this exact reply from the selected Slack account</span></label>
+            <div class="task-actions">
+              <button id="slack-batch-add" type="button" class="secondary">Add to Slack batch</button>
+              <button id="slack-batch-cancel-edit" type="button" class="text-button" hidden>Cancel editing</button>
+            </div>
+            <section id="slack-batch" class="scope-box field-stack" aria-labelledby="slack-batch-heading" hidden>
+              <h3 id="slack-batch-heading">Slack batch</h3>
+              <p id="slack-batch-instructions" class="muted">Review two to five messages in order. The batch stops at the first action Slack cannot verify.</p>
+              <ol id="slack-batch-drafts" class="info-list"></ol>
+              <div class="task-actions">
+                <button id="slack-batch-review" type="button" class="secondary" aria-describedby="slack-batch-instructions" disabled>Review Slack batch</button>
+              </div>
+              <section id="slack-batch-preview" class="field-stack" aria-labelledby="slack-batch-preview-heading" hidden>
+                <h4 id="slack-batch-preview-heading" tabindex="-1">Review the exact Slack batch</h4>
+                <ol id="slack-batch-review-steps" class="info-list"></ol>
+                <div class="task-actions">
+                  <button id="slack-batch-approve" type="button" class="primary" disabled>Approve and send Slack batch</button>
+                  <button id="slack-batch-close-review" type="button" class="text-button">Back to batch</button>
+                </div>
+              </section>
+            </section>
+            <p id="slack-batch-error" class="error" role="alert" hidden></p>
+          </fieldset>
+          <fieldset id="gmail-action-options" class="scope-box" hidden>
+            <legend>Gmail message</legend>
+            <p id="gmail-write-status" class="muted" role="status"></p>
+            <label for="gmail-to">To</label>
+            <input id="gmail-to" type="email" multiple maxlength="1500" autocomplete="off">
+            <div class="form-grid">
+              <label for="gmail-cc">Cc <input id="gmail-cc" type="email" multiple maxlength="1500" autocomplete="off"></label>
+              <label for="gmail-bcc">Bcc <input id="gmail-bcc" type="email" multiple maxlength="1500" autocomplete="off"></label>
+            </div>
+            <label for="gmail-subject">Subject</label>
+            <input id="gmail-subject" maxlength="240" autocomplete="off">
+            <label for="gmail-thread">Reply thread ID, if replying</label>
+            <input id="gmail-thread" maxlength="100" pattern="[A-Za-z0-9_\-]{1,100}" spellcheck="false" autocomplete="off" aria-describedby="gmail-thread-source">
+            <p id="gmail-thread-source" class="muted" role="status" hidden></p>
+            <label for="gmail-body">Final plain-text message</label>
+            <textarea id="gmail-body" rows="4" maxlength="12000"></textarea>
+            <label for="gmail-attachments">Attachments to send</label>
+            <input id="gmail-attachments" type="file" accept=".txt,.md,.csv,.json,.png" multiple aria-describedby="gmail-attachment-help gmail-attachment-status">
+            <p id="gmail-attachment-help" class="muted">Choose up to three files, including at most one PNG without extra metadata. Total limit is 750 KB.</p>
+            <p id="gmail-attachment-status" class="muted" role="status" hidden></p>
+            <ul id="gmail-attachment-list" class="info-list" aria-label="Selected Gmail attachments"></ul>
+            <label class="choice"><input id="gmail-send-grant" type="checkbox"> Send this exact message and the files shown to the recipients above</label>
+          </fieldset>
+          <fieldset id="calendar-create-options" class="scope-box" hidden>
+            <legend>Private Calendar event</legend>
+            <p id="calendar-write-status" class="muted" role="status"></p>
+            <label for="calendar-create-title">Event title</label>
+            <input id="calendar-create-title" maxlength="500" autocomplete="off">
+            <label class="choice"><input id="calendar-create-all-day" type="checkbox"> All-day event</label>
+            <div class="form-grid">
+              <label for="calendar-create-start">Start <input id="calendar-create-start" type="datetime-local" step="1"></label>
+              <label for="calendar-create-end"><span id="calendar-create-end-label">End</span> <input id="calendar-create-end" type="datetime-local" step="1"></label>
+            </div>
+            <label for="calendar-create-zone">Time zone</label>
+            <input id="calendar-create-zone" maxlength="100" autocomplete="off" spellcheck="false">
+            <label for="calendar-create-guests">Guest email addresses</label>
+            <input id="calendar-create-guests" type="email" multiple maxlength="4000" autocomplete="off">
+            <label for="calendar-create-notify">Guest email notifications to request</label>
+            <select id="calendar-create-notify">
+              <option value="NONE">None</option>
+              <option value="ALL">All guests</option>
+              <option value="EXTERNAL_ONLY">External guests only</option>
+            </select>
+            <label for="calendar-create-reminder">Calendar reminders</label>
+            <select id="calendar-create-reminder">
+              <option value="none">None</option>
+              <option value="default">Calendar defaults</option>
+              <option value="popup">One popup reminder</option>
+            </select>
+            <div id="calendar-create-minutes-wrap" class="field-stack" hidden>
+              <label for="calendar-create-minutes">Minutes before the event</label>
+              <input id="calendar-create-minutes" type="number" min="0" max="40320" step="1" value="15" disabled>
+            </div>
+            <label class="choice"><input id="calendar-create-grant" type="checkbox"> Create this exact event with these guests, reminders, and notification settings</label>
+          </fieldset>
+          <fieldset id="github-branch-options" class="scope-box" hidden disabled>
+            <legend>GitHub branch publication</legend>
+            <label for="github-review-file">Local review request JSON</label>
+            <input id="github-review-file" type="file" accept=".json,application/json">
+            <label for="github-review-request">Review request JSON</label>
+            <textarea id="github-review-request" rows="6" maxlength="48000" autocomplete="off" spellcheck="false" required></textarea>
+            <label for="github-new-branch">New remote branch name</label>
+            <input id="github-new-branch" maxlength="200" autocomplete="off" spellcheck="false" required>
+            <button id="github-review-branch" type="button" class="secondary">Review branch and patch</button>
+            <p id="github-branch-status" role="status" class="muted" hidden></p>
+            <section id="github-branch-preview" class="field-stack" aria-labelledby="github-branch-preview-title" hidden>
+              <h3 id="github-branch-preview-title" tabindex="-1">Review the exact GitHub branch</h3>
+              <dl id="github-branch-details" class="metadata"></dl>
+              <h4>Checks on the reviewed commit</h4>
+              <ul id="github-branch-checks" class="info-list"></ul>
+              <h4 id="github-branch-patch-title">Complete patch</h4>
+              <pre id="github-branch-patch" class="command-text" tabindex="0" aria-labelledby="github-branch-patch-title"></pre>
+              <label class="choice"><input id="github-branch-grant" type="checkbox" disabled> Publish this exact commit to the new branch shown above</label>
+            </section>
+          </fieldset>
+          <fieldset id="github-issue-comment-options" class="scope-box" hidden disabled>
+            <legend>GitHub issue comment</legend>
+            <p id="github-issue-comment-status" class="muted" role="status" hidden></p>
+            <dl id="github-issue-comment-destination" class="metadata"></dl>
+            <label for="github-issue-comment-number">Issue number</label>
+            <input id="github-issue-comment-number" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="10" autocomplete="off" required>
+            <label for="github-issue-comment-body">Comment text</label>
+            <textarea id="github-issue-comment-body" rows="5" maxlength="4000" autocomplete="off" required></textarea>
+            <button id="github-issue-comment-review" type="button" class="secondary">Review issue comment</button>
+            <section id="github-issue-comment-preview" class="field-stack" aria-labelledby="github-issue-comment-preview-title" hidden>
+              <h3 id="github-issue-comment-preview-title" tabindex="-1">Review the exact GitHub issue comment</h3>
+              <dl id="github-issue-comment-details" class="metadata"></dl>
+              <p id="github-issue-comment-preview-link"></p>
+              <h4 id="github-issue-comment-preview-body-label">Comment as submitted</h4>
+              <pre id="github-issue-comment-preview-body" class="command-text" tabindex="0" aria-labelledby="github-issue-comment-preview-body-label"></pre>
+              <p class="muted">Repository access controls who can read this comment and can change after your review. GitHub may notify subscribers and run workflows configured for issue comments.</p>
+              <label class="choice"><input id="github-issue-comment-grant" type="checkbox" required disabled> Post this exact comment as the GitHub App shown above</label>
+            </section>
+          </fieldset>
+          <fieldset id="github-issue-label-options" class="scope-box" hidden disabled>
+            <legend>Existing GitHub issue label</legend>
+            <p id="github-issue-label-status" class="muted" role="status" hidden></p>
+            <dl id="github-issue-label-destination" class="metadata"></dl>
+            <label for="github-issue-label-number">Issue number for the label</label>
+            <input id="github-issue-label-number" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="10" autocomplete="off" required>
+            <label for="github-issue-label-name">Existing label name</label>
+            <input id="github-issue-label-name" maxlength="256" autocomplete="off" spellcheck="false" required>
+            <button id="github-issue-label-review" type="button" class="secondary">Review issue label</button>
+            <section id="github-issue-label-preview" class="field-stack" aria-labelledby="github-issue-label-preview-title" hidden>
+              <h3 id="github-issue-label-preview-title" tabindex="-1">Review the exact GitHub issue label</h3>
+              <dl id="github-issue-label-details" class="metadata"></dl>
+              <p id="github-issue-label-preview-link"></p>
+              <p class="muted">The agent adds the label if it is missing when the task runs. GitHub may notify subscribers and run workflows configured for issue labels.</p>
+              <label class="choice"><input id="github-issue-label-grant" type="checkbox" required disabled> Add this exact existing label to the issue shown above</label>
+            </section>
+          </fieldset>
+          <fieldset id="github-pr-comment-options" class="scope-box" hidden disabled>
+            <legend>GitHub pull request conversation</legend>
+            <p id="github-pr-comment-status" class="muted" role="status" hidden></p>
+            <dl id="github-pr-comment-destination" class="metadata"></dl>
+            <label for="github-pr-comment-number">Pull request number</label>
+            <input id="github-pr-comment-number" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="10" autocomplete="off" required>
+            <label for="github-pr-comment-body">Pull request comment text</label>
+            <textarea id="github-pr-comment-body" rows="5" maxlength="4000" autocomplete="off" required></textarea>
+            <button id="github-pr-comment-review" type="button" class="secondary">Review pull request comment</button>
+            <section id="github-pr-comment-preview" class="field-stack" aria-labelledby="github-pr-comment-preview-title" hidden>
+              <h3 id="github-pr-comment-preview-title" tabindex="-1">Review the exact GitHub pull request comment</h3>
+              <dl id="github-pr-comment-details" class="metadata"></dl>
+              <p id="github-pr-comment-preview-link"></p>
+              <h4 id="github-pr-comment-preview-body-label">Conversation comment as submitted</h4>
+              <pre id="github-pr-comment-preview-body" class="command-text" tabindex="0" aria-labelledby="github-pr-comment-preview-body-label"></pre>
+              <p class="muted">This posts to the pull request conversation. GitHub may notify subscribers and run workflows configured for comments.</p>
+              <label class="choice"><input id="github-pr-comment-grant" type="checkbox" required disabled> Post this exact conversation comment as the GitHub App shown above</label>
+            </section>
+          </fieldset>
+          <fieldset id="github-pr-merge-options" class="scope-box" hidden disabled>
+            <legend>GitHub pull request merge check</legend>
+            <p id="github-pr-merge-status" class="muted" role="status" hidden></p>
+            <dl id="github-pr-merge-destination" class="metadata"></dl>
+            <label for="github-pr-merge-number">Pull request number</label>
+            <input id="github-pr-merge-number" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="10" autocomplete="off" required>
+            <p class="muted">Review the open pull request here and use GitHub to merge. The check verifies the resulting merge commit against the reviewed branches.</p>
+            <button id="github-pr-merge-review" type="button" class="secondary" disabled>Review GitHub merge check</button>
+            <section id="github-pr-merge-preview" class="field-stack" aria-labelledby="github-pr-merge-preview-title" hidden>
+              <h3 id="github-pr-merge-preview-title" tabindex="-1">Review the exact GitHub pull request check</h3>
+              <dl id="github-pr-merge-details" class="metadata"></dl>
+              <p id="github-pr-merge-preview-link"></p>
+              <label class="choice"><input id="github-pr-merge-grant" type="checkbox" required disabled> Allow this read-only check of the reviewed pull request</label>
+            </section>
+          </fieldset>
+          <fieldset id="github-draft-release-options" class="scope-box" hidden disabled>
+            <legend>GitHub draft release</legend>
+            <p id="github-draft-release-status" class="muted" role="status" hidden></p>
+            <dl id="github-draft-release-destination" class="metadata"></dl>
+            <label for="github-draft-release-tag">Existing GitHub tag</label>
+            <input id="github-draft-release-tag" maxlength="200" autocomplete="off" spellcheck="false" required>
+            <label for="github-draft-release-title">Release title</label>
+            <input id="github-draft-release-title" maxlength="256" autocomplete="off" required>
+            <label for="github-draft-release-body">Release notes (optional)</label>
+            <textarea id="github-draft-release-body" rows="6" maxlength="16000" autocomplete="off" spellcheck="false"></textarea>
+            <label class="choice"><input id="github-draft-release-prerelease" type="checkbox"> Mark the draft as a prerelease</label>
+            <p id="github-draft-release-risk-note" class="muted">The review pins the existing tag object and commit. The tag can move during creation, so the agent checks both again afterward. People with push access can see the draft release.</p>
+            <label class="choice"><input id="github-draft-release-risk" type="checkbox" required aria-describedby="github-draft-release-risk-note"> I understand the tag can move during draft creation</label>
+            <button id="github-draft-release-review" type="button" class="secondary" disabled>Review GitHub draft release</button>
+            <section id="github-draft-release-preview" class="field-stack" aria-labelledby="github-draft-release-preview-title" hidden>
+              <h3 id="github-draft-release-preview-title" tabindex="-1">Review the exact GitHub draft release</h3>
+              <dl id="github-draft-release-details" class="metadata"></dl>
+              <h4 id="github-draft-release-notes-heading">Release notes as submitted</h4>
+              <p id="github-draft-release-empty-body" class="muted" hidden>No release notes were entered.</p>
+              <pre id="github-draft-release-preview-body" class="command-text" tabindex="0" aria-labelledby="github-draft-release-notes-heading"></pre>
+              <label class="choice"><input id="github-draft-release-grant" type="checkbox" required disabled> Create this exact draft release as the GitHub App shown above</label>
+            </section>
+          </fieldset>
+          <fieldset id="github-repository-description-options" class="scope-box" hidden disabled>
+            <legend>GitHub repository description</legend>
+            <p id="github-repository-description-status" class="muted" role="status" hidden></p>
+            <dl id="github-repository-description-destination" class="metadata"></dl>
+            <label for="github-repository-description-text">New repository description</label>
+            <input id="github-repository-description-text" maxlength="700" autocomplete="off" required aria-describedby="github-repository-description-limit">
+            <p id="github-repository-description-limit" class="muted">Use up to 350 characters on one line, without spaces at either end.</p>
+            <label class="choice"><input id="github-repository-description-clear" type="checkbox"> Clear the repository description</label>
+            <p id="github-repository-description-risk-note" class="muted">The agent checks the description and visibility before submitting. Either can change before GitHub applies the update. Use text you are comfortable making public.</p>
+            <label class="choice"><input id="github-repository-description-risk" type="checkbox" required aria-describedby="github-repository-description-risk-note"> I accept that the description or repository visibility can change during this update</label>
+            <button id="github-repository-description-review" type="button" class="secondary" disabled>Review GitHub repository description</button>
+            <section id="github-repository-description-preview" class="field-stack" aria-labelledby="github-repository-description-preview-title" hidden>
+              <h3 id="github-repository-description-preview-title" tabindex="-1">Review the exact GitHub repository description</h3>
+              <dl id="github-repository-description-details" class="metadata"></dl>
+              <h4 id="github-repository-description-previous-label">Current description</h4>
+              <p id="github-repository-description-previous-empty" class="muted" hidden>No repository description is saved.</p>
+              <pre id="github-repository-description-previous" class="command-text" tabindex="0" aria-labelledby="github-repository-description-previous-label"></pre>
+              <h4 id="github-repository-description-next-label">Proposed description</h4>
+              <p id="github-repository-description-next-empty" class="muted" hidden>The repository description will be cleared.</p>
+              <pre id="github-repository-description-next" class="command-text" tabindex="0" aria-labelledby="github-repository-description-next-label"></pre>
+              <label class="choice"><input id="github-repository-description-grant" type="checkbox" required disabled> Apply this exact description change as the GitHub App shown above</label>
+            </section>
+          </fieldset>
+          <fieldset id="drive-folder-options" class="scope-box" hidden disabled>
+            <legend>Empty limited-access Drive folder</legend>
+            <p id="drive-folder-status" class="muted" role="status" hidden></p>
+            <dl id="drive-folder-destination" class="metadata"></dl>
+            <label for="drive-folder-name">New folder name</label>
+            <input id="drive-folder-name" maxlength="120" autocomplete="off" required>
+            <label class="choice"><input id="drive-folder-visibility" type="checkbox" required> I understand that people with access to the parent may see the new folder’s name and existence</label>
+            <label class="choice"><input id="drive-folder-grant" type="checkbox" required> Create this exact empty folder under the selected parent</label>
+          </fieldset>
+          <fieldset id="drive-text-upload-options" class="scope-box" hidden disabled>
+            <legend>Google Drive text upload</legend>
+            <p id="drive-text-upload-status" class="muted" role="status" hidden></p>
+            <dl id="drive-text-upload-destination" class="metadata"></dl>
+            <label for="drive-text-upload-name">New file name</label>
+            <input id="drive-text-upload-name" maxlength="120" autocomplete="off" spellcheck="false" required>
+            <label for="drive-text-upload-content">File text</label>
+            <textarea id="drive-text-upload-content" rows="6" maxlength="16384" autocomplete="off" spellcheck="false" aria-describedby="drive-text-upload-limit" required></textarea>
+            <p id="drive-text-upload-limit" class="muted">Up to 16 KiB of plain UTF-8 text.</p>
+            <label class="choice"><input id="drive-text-upload-sharing-risk" type="checkbox" required aria-describedby="drive-text-upload-sharing-note"> I understand sharing can change while Drive creates this file</label>
+            <p id="drive-text-upload-sharing-note" class="muted">The review checks the parent for owner-only access. Drive can apply sharing changes during creation, so the agent checks the saved file and its access afterward.</p>
+            <button id="drive-text-upload-review" type="button" class="secondary" disabled>Review Drive text upload</button>
+            <section id="drive-text-upload-preview" class="field-stack" aria-labelledby="drive-text-upload-preview-title" hidden>
+              <h3 id="drive-text-upload-preview-title" tabindex="-1">Review the exact Drive text file</h3>
+              <dl id="drive-text-upload-details" class="metadata"></dl>
+              <h4 id="drive-text-upload-after-label">Text to create</h4>
+              <pre id="drive-text-upload-after" class="command-text" tabindex="0" aria-labelledby="drive-text-upload-after-label"></pre>
+              <label class="choice"><input id="drive-text-upload-grant" type="checkbox" required disabled> Create this exact text file in the selected Drive folder</label>
+            </section>
+          </fieldset>
+          <fieldset id="drive-text-options" class="scope-box" hidden disabled>
+            <legend>Google Drive text replacement</legend>
+            <p id="drive-text-status" class="muted" role="status" hidden></p>
+            <dl id="drive-text-destination" class="metadata"></dl>
+            <label for="drive-text-content">Replacement text</label>
+            <textarea id="drive-text-content" rows="6" maxlength="16384" autocomplete="off" spellcheck="false" aria-describedby="drive-text-limit" required></textarea>
+            <p id="drive-text-limit" class="muted">Up to 16 KiB of plain UTF-8 text.</p>
+            <label class="choice"><input id="drive-text-sharing-risk" type="checkbox" required aria-describedby="drive-text-sharing-note"> I understand sharing can change while Drive saves this replacement</label>
+            <p id="drive-text-sharing-note" class="muted">The review checks owner-only access. The upload checks the file version. Sharing can change independently.</p>
+            <button id="drive-text-review" type="button" class="secondary">Review text replacement</button>
+            <section id="drive-text-preview" class="field-stack" aria-labelledby="drive-text-preview-title" hidden>
+              <h3 id="drive-text-preview-title" tabindex="-1">Review the exact Drive text replacement</h3>
+              <dl id="drive-text-details" class="metadata"></dl>
+              <div class="drive-text-comparison">
+                <div><h4 id="drive-text-before-label">Current text</h4><pre id="drive-text-before" class="command-text" tabindex="0" aria-labelledby="drive-text-before-label"></pre></div>
+                <div><h4 id="drive-text-after-label">Replacement text</h4><pre id="drive-text-after" class="command-text" tabindex="0" aria-labelledby="drive-text-after-label"></pre></div>
+              </div>
+              <label class="choice"><input id="drive-text-grant" type="checkbox" required disabled> Save this exact replacement in the selected Drive file</label>
+            </section>
+          </fieldset>
+          <fieldset id="drive-file-share-options" class="scope-box" hidden disabled>
+            <legend>Share a Google Drive text file</legend>
+            <p id="drive-file-share-status" class="muted" role="status" hidden></p>
+            <dl id="drive-file-share-destination" class="metadata"></dl>
+            <label for="drive-file-share-recipient">Viewer email address</label>
+            <input id="drive-file-share-recipient" type="email" maxlength="254" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            <p id="drive-file-share-risk-note" class="muted">Google keeps the file editable and allows other access changes while it processes this share. Viewers can see the current file, edits made during the request, and future changes. Google can resolve the address to a group and grant its members viewer access. Google may send a sharing notification.</p>
+            <label class="choice"><input id="drive-file-share-risk" type="checkbox" aria-describedby="drive-file-share-risk-note" required> I understand the sharing and notification risks</label>
+            <button id="drive-file-share-review" type="button" class="secondary" disabled>Review Drive viewer access</button>
+            <section id="drive-file-share-preview" class="field-stack" aria-labelledby="drive-file-share-preview-title" hidden>
+              <h3 id="drive-file-share-preview-title" tabindex="-1">Review the exact Drive file and viewer</h3>
+              <dl id="drive-file-share-details" class="metadata"></dl>
+              <p><a id="drive-file-share-preview-link" target="_blank" rel="noopener noreferrer">Open the reviewed Drive file</a></p>
+              <label class="choice"><input id="drive-file-share-grant" type="checkbox" required disabled> Grant this exact address viewer access to the reviewed Drive file</label>
+            </section>
+          </fieldset>
+          <fieldset id="workspace-options" class="scope-box" hidden>
+            <legend>Project access</legend>
+            <label for="workspace-path">Project folder</label>
+            <input id="workspace-path" type="text" maxlength="500" placeholder="Leave blank for an isolated task folder" spellcheck="false" autocomplete="off">
+            <label class="choice"><input id="workspace-grant" type="checkbox"> <span id="workspace-grant-label">Grant this task access to the folder above</span></label>
+            <div id="replace-file-option" hidden>
+              <label class="choice"><input id="replace-file" type="checkbox"> Prepare an update to an existing file</label>
+            </div>
+            <div id="file-operation" class="field-stack" hidden>
+              <label for="file-path">File inside the folder</label>
+              <input id="file-path" type="text" maxlength="240" placeholder="note.md" spellcheck="false" autocomplete="off">
+              <div id="file-content-wrap" class="field-stack" hidden>
+                <label for="file-content">New file content</label>
+                <textarea id="file-content" rows="3" maxlength="60000" spellcheck="false"></textarea>
+              </div>
+              <label for="file-check">Verification</label>
+              <select id="file-check">
+                <option value="text">Compare saved text</option>
+                <option value="json">Parse JSON and compare saved text</option>
+                <option value="javascript">Check JavaScript syntax and compare saved text</option>
+              </select>
+              <div id="file-previous-wrap" class="field-stack" hidden>
+                <label for="file-previous">Expected current contents</label>
+                <textarea id="file-previous" rows="3" maxlength="60000" spellcheck="false" aria-describedby="file-update-help"></textarea>
+                <p id="file-update-help" class="muted">Paste the exact text, including any final line break. The checked replacement will be saved as a download for review.</p>
+                <p id="file-model-help" class="muted" hidden>The selected model receives this text. Use a file up to 12 KB and keep credentials out of the task.</p>
+              </div>
+            </div>
+            <div id="file-move" class="field-stack" hidden>
+              <label for="move-source">Current path inside the project</label>
+              <input id="move-source" type="text" maxlength="480" placeholder="Inbox/notes.md" spellcheck="false" autocomplete="off">
+              <label for="move-destination">New path inside the project</label>
+              <input id="move-destination" type="text" maxlength="480" placeholder="Archive/notes.md" spellcheck="false" autocomplete="off">
+              <p class="muted">Use an existing folder and an unused file name with the same extension.</p>
+            </div>
+          </fieldset>
+          <fieldset id="native-options" class="scope-box" hidden>
+            <legend>Mac action access</legend>
+            <label for="native-action">Action</label>
+            <select id="native-action">
+              <option value="verify-demo-pasteboard">Verify a private demo pasteboard</option>
+              <option value="open-demo-window">Open a Personal Agent demo window</option>
+            </select>
+            <label class="choice"><input id="native-grant" type="checkbox"> Grant this task the selected Mac action</label>
+          </fieldset>
+          <div id="business-consent" class="consent">
+            <label class="choice"><input id="allow-external" type="checkbox"> <span id="business-consent-label">Send this task and the selected context to my ChatGPT Business workspace</span></label>
+          </div>
+          <p id="composer-error" class="error" role="alert" hidden></p>
+          <button id="composer-submit" class="primary" type="submit">Send task</button>
+        </form>
+      </section>
+      <section class="dashboard-section" id="tasks" tabindex="-1" aria-labelledby="tasks-heading">
+        <div class="section-title page-title">
+          <div><h2 id="tasks-heading">Tasks</h2><p>Review progress, results and requests for your input.</p></div>
+          <button class="secondary" id="refresh" type="button">Refresh tasks</button>
+        </div>
+        <div class="workspace">
+          <section class="task-list card" aria-labelledby="task-list-heading">
+            <div class="list-heading"><h3 id="task-list-heading">Recent requests</h3></div>
+            <p id="empty-list" class="empty">Tasks from Chat and ReelMind appear here.</p>
+            <ul id="task-list"></ul>
+          </section>
+          <section class="card detail" id="task-detail" aria-labelledby="task-title" hidden>
+            <div class="detail-top"><span id="task-source" class="source"></span><span id="task-state" class="pill"></span></div>
+            <h2 id="task-title" tabindex="-1"></h2>
+            <p id="task-state-announcement" class="sr-only" role="status"></p>
+            <p id="task-prompt" class="body-text" hidden></p>
+            <p id="task-approved-message" class="body-text" hidden></p>
+            <p id="task-provider-receipt" hidden></p>
+            <dl id="task-meta" class="metadata"></dl>
+            <p id="task-result" class="result body-text" hidden></p>
+            <section id="task-agent" aria-label="Agent steps" hidden></section>
+            <p id="task-via" class="muted" hidden></p>
+            <section id="task-provider-approval" class="scope-box" aria-labelledby="task-provider-question" hidden>
+              <h3 id="task-provider-question" tabindex="-1"></h3>
+              <p id="task-provider-details" class="body-text"></p>
+              <div class="task-actions">
+                <button id="gmail-allow-once" type="button" class="secondary">Allow this Gmail send once</button>
+                <button id="gmail-deny-once" type="button" class="text-button">Deny this Gmail send</button>
+              </div>
+            </section>
+            <section id="task-gmail-threads" aria-labelledby="task-gmail-threads-heading" hidden>
+              <h3 id="task-gmail-threads-heading">Gmail reply targets</h3>
+              <ul id="task-gmail-thread-list" class="entry-list"></ul>
+            </section>
+            <section id="task-github-issue" class="scope-box field-stack" aria-labelledby="task-github-issue-heading" hidden>
+              <h3 id="task-github-issue-heading">Exact GitHub issue read</h3>
+              <dl id="task-github-issue-details" class="metadata"></dl>
+              <h4 id="task-github-issue-title"></h4>
+              <p id="task-github-issue-empty-body" class="muted" hidden>The issue has an empty description.</p>
+              <pre id="task-github-issue-body" class="command-text" tabindex="0" aria-label="Issue description" hidden></pre>
+              <p><a id="task-github-issue-link" target="_blank" rel="noopener noreferrer">Open the verified GitHub issue</a></p>
+              <details id="github-issue-branch" class="scope-box" hidden>
+                <summary>Prepare a local branch change</summary>
+                <p class="muted">Prepare the reviewed files in a separate local copy. Check the base commit and local author before preparing the branch.</p>
+                <form id="github-issue-branch-form" class="field-stack" autocomplete="off">
+                  <label for="github-issue-branch-repository-path">Local repository path</label>
+                  <input id="github-issue-branch-repository-path" maxlength="4096" placeholder="/Users/you/Code/project" spellcheck="false" required>
+                  <label for="github-issue-branch-output-path">Existing private output folder</label>
+                  <input id="github-issue-branch-output-path" maxlength="4096" placeholder="/Users/you/Code/prepared-change" spellcheck="false" required>
+                  <label for="github-issue-branch-base">Base branch</label>
+                  <input id="github-issue-branch-base" maxlength="200" spellcheck="false" required>
+                  <label for="github-issue-branch-base-sha">Base commit SHA</label>
+                  <input id="github-issue-branch-base-sha" maxlength="40" spellcheck="false" required>
+                  <label for="github-issue-branch-head">New local branch</label>
+                  <input id="github-issue-branch-head" maxlength="200" spellcheck="false" required>
+                  <label for="github-issue-branch-title">Draft pull request title</label>
+                  <input id="github-issue-branch-title" maxlength="240" required>
+                  <label for="github-issue-branch-body">Draft pull request description (optional)</label>
+                  <textarea id="github-issue-branch-body" rows="4" maxlength="12288" spellcheck="false"></textarea>
+                  <label for="github-issue-branch-change-path">File path relative to the repository</label>
+                  <input id="github-issue-branch-change-path" maxlength="480" spellcheck="false" required>
+                  <label for="github-issue-branch-check">File verification</label>
+                  <select id="github-issue-branch-check">
+                    <option value="text">Read back exact text</option>
+                    <option value="json">Parse JSON and read back exact text</option>
+                    <option value="javascript">Check JavaScript syntax and read back exact text</option>
+                  </select>
+                  <label for="github-issue-branch-previous-sha">Current file SHA-256 (leave blank to create a new file)</label>
+                  <input id="github-issue-branch-previous-sha" maxlength="64" spellcheck="false">
+                  <label for="github-issue-branch-content">Final file text</label>
+                  <textarea id="github-issue-branch-content" rows="6" maxlength="16384" spellcheck="false" required></textarea>
+                  <div id="github-issue-branch-extra-files" class="field-stack" hidden></div>
+                  <div><button id="github-issue-branch-add-file" type="button" class="secondary">Add another file</button></div>
+                  <template id="github-issue-branch-file-template">
+                    <fieldset class="scope-box field-stack">
+                      <legend></legend>
+                      <label>File path relative to the repository<input data-branch-file="path" maxlength="480" spellcheck="false" required></label>
+                      <label>File verification<select data-branch-file="check">
+                        <option value="text">Read back exact text</option>
+                        <option value="json">Parse JSON and read back exact text</option>
+                        <option value="javascript">Check JavaScript syntax and read back exact text</option>
+                      </select></label>
+                      <label>Current file SHA-256 (leave blank to create a new file)<input data-branch-file="previousSha256" maxlength="64" spellcheck="false"></label>
+                      <label>Final file text<textarea data-branch-file="content" rows="6" maxlength="16384" spellcheck="false" required></textarea></label>
+                      <div><button type="button" class="secondary">Remove file</button></div>
+                    </fieldset>
+                  </template>
+                  <label class="choice"><input id="github-issue-branch-accept-author" type="checkbox" required> Approve the local commit author Personal Agent &lt;personal-agent@local.invalid&gt;</label>
+                  <div class="task-actions"><button id="github-issue-branch-review" type="submit" class="secondary">Review local branch change</button></div>
+                </form>
+                <section id="github-issue-branch-preview" class="field-stack" aria-labelledby="github-issue-branch-preview-heading" hidden>
+                  <h4 id="github-issue-branch-preview-heading" tabindex="-1">Review the exact local branch change</h4>
+                  <dl id="github-issue-branch-details" class="metadata"></dl>
+                  <h4 id="github-issue-branch-preview-title-label">Reviewed pull request title</h4>
+                  <p id="github-issue-branch-preview-title" class="body-text" aria-labelledby="github-issue-branch-preview-title-label"></p>
+                  <h4 id="github-issue-branch-preview-body-label">Reviewed pull request description</h4>
+                  <pre id="github-issue-branch-preview-body" class="command-text" tabindex="0" aria-labelledby="github-issue-branch-preview-body-label"></pre>
+                  <h4 id="github-issue-branch-preview-content-label">Reviewed file text</h4>
+                  <pre id="github-issue-branch-preview-content" class="command-text" tabindex="0" aria-labelledby="github-issue-branch-preview-content-label"></pre>
+                  <div id="github-issue-branch-preview-extra" class="field-stack" hidden></div>
+                  <div class="task-actions"><button id="github-issue-branch-approve" type="button" class="primary" disabled>Approve and prepare local branch</button></div>
+                </section>
+                <p id="github-issue-branch-error" class="error" role="alert" hidden></p>
+              </details>
+            </section>
+            <section id="task-mobile-gmail-reply" class="scope-box field-stack" aria-labelledby="mobile-gmail-reply-heading" hidden>
+              <h3 id="mobile-gmail-reply-heading">Allow a Gmail reply from your phone</h3>
+              <p id="mobile-gmail-reply-availability" class="muted" role="status" hidden></p>
+              <form id="mobile-gmail-reply-form" class="field-stack" autocomplete="off" hidden>
+                <label for="mobile-gmail-reply-device">Paired device</label>
+                <select id="mobile-gmail-reply-device" required></select>
+                <label for="mobile-gmail-reply-thread">Saved Gmail thread</label>
+                <select id="mobile-gmail-reply-thread" required></select>
+                <label for="mobile-gmail-reply-to">Final To address</label>
+                <input id="mobile-gmail-reply-to" type="email" maxlength="254" autocapitalize="off" spellcheck="false" required>
+                <label for="mobile-gmail-reply-subject">Outgoing subject</label>
+                <input id="mobile-gmail-reply-subject" maxlength="240" required>
+                <label class="choice"><input id="mobile-gmail-reply-consent" type="checkbox" required> Allow this phone to reply to this thread and address. Each reply requires approval.</label>
+                <div class="task-actions"><button id="mobile-gmail-reply-allow" class="secondary" type="submit">Allow this phone to reply</button></div>
+              </form>
+              <ul id="mobile-gmail-reply-grants" class="entry-list" aria-label="Phone reply access"></ul>
+              <p id="mobile-gmail-reply-message" class="muted" role="status" hidden></p>
+              <p id="mobile-gmail-reply-error" class="error" role="alert" hidden></p>
+            </section>
+            <section id="task-slack-batch" class="scope-box field-stack" aria-labelledby="task-slack-batch-heading" hidden>
+              <h3 id="task-slack-batch-heading">Approved Slack batch</h3>
+              <p id="task-slack-batch-status" class="muted" role="status" hidden></p>
+              <ol id="task-slack-batch-steps" class="info-list"></ol>
+            </section>
+            <section id="github-issue-publication-options" class="scope-box field-stack" aria-labelledby="github-issue-publication-heading" hidden>
+              <h3 id="github-issue-publication-heading">Publish the prepared GitHub branch</h3>
+              <dl id="github-issue-publication-source-details" class="metadata"></dl>
+              <p class="task-actions">
+                <a id="github-issue-publication-issue" target="_blank" rel="noopener noreferrer">Open the source GitHub issue</a>
+                <a id="github-issue-publication-local-source">Open the verified issue read</a>
+              </p>
+              <div id="github-issue-publication-start" class="task-actions">
+                <button id="github-issue-publication-review" type="button" class="secondary">Review GitHub branch publication</button>
+              </div>
+              <section id="github-issue-publication-preview" class="field-stack" aria-labelledby="github-issue-publication-preview-heading" hidden>
+                <h4 id="github-issue-publication-preview-heading" tabindex="-1">Review the exact GitHub branch publication</h4>
+                <dl id="github-issue-publication-details" class="metadata"></dl>
+                <h4 id="github-issue-publication-title-heading">Draft pull request title</h4>
+                <p id="github-issue-publication-title" class="body-text" aria-labelledby="github-issue-publication-title-heading"></p>
+                <h4 id="github-issue-publication-body-heading">Draft pull request description</h4>
+                <p id="github-issue-publication-empty-body" class="muted" hidden>The draft has an empty description.</p>
+                <pre id="github-issue-publication-body" class="command-text" tabindex="0" aria-labelledby="github-issue-publication-body-heading"></pre>
+                <h4>Verified check</h4>
+                <ul id="github-issue-publication-checks" class="info-list"></ul>
+                <h4 id="github-issue-publication-patch-heading">Complete patch</h4>
+                <pre id="github-issue-publication-patch" class="command-text" tabindex="0" aria-labelledby="github-issue-publication-patch-heading"></pre>
+                <p class="muted">This approval creates one GitHub branch at the reviewed commit. A draft pull request has its own review.</p>
+                <div class="task-actions">
+                  <button id="github-issue-publication-approve" type="button" class="primary" disabled>Approve and publish GitHub branch</button>
+                  <button id="github-issue-publication-close" type="button" class="text-button">Close review</button>
+                </div>
+              </section>
+              <p id="github-issue-publication-error" class="error" role="alert" hidden></p>
+            </section>
+            <section id="github-draft-pr-options" class="scope-box" aria-labelledby="github-draft-pr-heading" hidden>
+              <h3 id="github-draft-pr-heading">GitHub draft pull request</h3>
+              <p id="github-draft-pr-status" class="muted" role="status" hidden></p>
+              <div id="github-draft-pr-start" class="field-stack" hidden>
+                <p id="github-draft-pr-ref-note" class="muted">GitHub opens the draft by branch name. Either branch can move between the last check and creation.</p>
+                <label class="choice"><input id="github-draft-pr-risk" type="checkbox" aria-describedby="github-draft-pr-ref-note"> I understand either branch can advance while GitHub opens the draft</label>
+                <div class="task-actions"><button id="github-draft-pr-review" type="button" class="secondary" disabled>Review draft pull request</button></div>
+              </div>
+              <section id="github-draft-pr-preview" class="field-stack" aria-labelledby="github-draft-pr-preview-heading" hidden>
+                <h4 id="github-draft-pr-preview-heading" tabindex="-1">Review the exact draft pull request</h4>
+                <dl id="github-draft-pr-details" class="metadata"></dl>
+                <p id="github-draft-pr-compare"></p>
+                <h4 id="github-draft-pr-title-heading">Pull request title</h4>
+                <p id="github-draft-pr-title-text" class="body-text" aria-labelledby="github-draft-pr-title-heading"></p>
+                <h4 id="github-draft-pr-body-heading">Pull request description</h4>
+                <p id="github-draft-pr-empty-body" class="muted" hidden>The draft has an empty description.</p>
+                <pre id="github-draft-pr-body" tabindex="0" class="command-text" aria-labelledby="github-draft-pr-body-heading"></pre>
+                <div class="task-actions">
+                  <button id="github-draft-pr-approve" type="button" class="primary">Approve and create draft pull request</button>
+                  <button id="github-draft-pr-close" type="button" class="text-button">Close review</button>
+                </div>
+              </section>
+              <p id="github-draft-pr-error" class="error" role="alert" hidden></p>
+            </section>
+            <section id="github-pr-checks-options" class="scope-box field-stack" aria-labelledby="github-pr-checks-heading" hidden>
+              <h3 id="github-pr-checks-heading">GitHub checks for this commit</h3>
+              <dl id="github-pr-checks-details" class="metadata"></dl>
+              <p id="github-pr-checks-status" class="muted" role="status" hidden></p>
+              <div class="task-actions"><button id="github-pr-checks-start" type="button" class="secondary" hidden disabled>Check this commit on GitHub</button></div>
+              <p id="github-pr-checks-error" class="error" role="alert" hidden></p>
+            </section>
+            <section id="task-github-pr-checks" class="scope-box field-stack" aria-labelledby="task-github-pr-checks-heading" hidden>
+              <h3 id="task-github-pr-checks-heading">GitHub checks on the approved commit</h3>
+              <dl id="task-github-pr-checks-details" class="metadata"></dl>
+              <p id="task-github-pr-checks-status" class="muted" role="status" hidden></p>
+              <div id="task-github-pr-checks-runs-section" hidden>
+                <h4>Check runs</h4>
+                <ul id="task-github-pr-checks-runs" class="info-list"></ul>
+              </div>
+              <div id="task-github-pr-checks-statuses-section" hidden>
+                <h4>Commit statuses</h4>
+                <ul id="task-github-pr-checks-statuses" class="info-list"></ul>
+              </div>
+              <p id="task-github-pr-checks-links" class="task-actions">
+                <a id="task-github-pr-checks-source">Open the source draft pull request task</a>
+                <a id="task-github-pr-checks-pr" target="_blank" rel="noopener noreferrer">Open this pull request on GitHub</a>
+              </p>
+            </section>
+            <div id="task-evidence" hidden>
+              <h3>Changes and verification</h3>
+              <ul id="task-checks" class="info-list"></ul>
+            </div>
+            <div id="task-pending" hidden>
+              <h3>Remaining requirements</h3>
+              <ul id="task-pending-list" class="info-list"></ul>
+              <div id="task-reviewable" class="info-list" aria-label="Confirm checks from the pinned brief" hidden></div>
+            </div>
+            <ul id="task-files" class="files" aria-label="Downloads" hidden></ul>
+            <section id="task-mobile-file-share" class="scope-box field-stack" aria-labelledby="task-mobile-file-share-heading" hidden>
+              <h3 id="task-mobile-file-share-heading">Share this file with Android</h3>
+              <dl id="task-mobile-file-share-file" class="metadata"></dl>
+              <p id="task-mobile-file-share-note" class="muted">The selected phone can view the shared file receipt and download this file. Revoking access removes the receipt from the phone and stops future downloads. Copies already downloaded stay on the phone.</p>
+              <div id="task-mobile-file-share-picker" class="field-stack" hidden>
+                <label for="task-mobile-file-share-device">Paired Android device</label>
+                <select id="task-mobile-file-share-device" aria-describedby="task-mobile-file-share-note"></select>
+                <div class="task-actions"><button id="task-mobile-file-share-grant" type="button" class="secondary" disabled>Share file</button></div>
+              </div>
+              <p id="task-mobile-file-share-availability" class="muted" hidden></p>
+              <ul id="task-mobile-file-share-grants" class="info-list" aria-label="Phones with access" hidden></ul>
+              <p id="task-mobile-file-share-message" class="muted" role="status" tabindex="-1" hidden></p>
+              <p id="task-mobile-file-share-error" class="error" role="alert" hidden></p>
+            </section>
+            <div class="task-actions" aria-label="Task controls">
+              <button class="text-button" id="pause" type="button" hidden>Pause task</button>
+              <button class="text-button" id="resume" type="button" hidden>Resume task</button>
+              <button class="text-button" id="retry" type="button" hidden>Retry task</button>
+              <button class="text-button" id="cancel" type="button" hidden>Cancel task</button>
+              <button class="text-button" id="revoke" type="button" hidden>Revoke task access</button>
+              <button class="text-button" id="github-check-branch" type="button" hidden>Check GitHub branch</button>
+              <button class="text-button" id="github-check-description" type="button" hidden>Check GitHub description</button>
+              <button class="text-button" id="github-check-merge" type="button" hidden>Check GitHub merge</button>
+            </div>
+            <details id="github-description-acknowledgment" class="scope-box" hidden>
+              <summary>Release this repository for a new review</summary>
+              <p id="github-description-acknowledgment-note" class="muted">Check the repository on GitHub first. The earlier request could still finish and overwrite a later description. Releasing the reservation lets you start a fresh review and keeps this update marked unconfirmed.</p>
+              <label class="choice"><input id="github-description-unconfirmed-consent" type="checkbox" aria-describedby="github-description-acknowledgment-note"> I checked the repository and accept that the earlier update is unconfirmed</label>
+              <div class="task-actions"><button class="text-button" id="github-acknowledge-description" type="button" disabled>Release for a new review</button></div>
+            </details>
+            <form class="scope-box field-stack" id="steer-form" hidden>
+              <label for="steer-prompt">Steer this task</label>
+              <textarea id="steer-prompt" rows="2" maxlength="3000" required></textarea>
+              <label class="choice"><input id="steer-consent" type="checkbox" required> Send this update to the task’s Business conversation</label>
+              <button type="submit" class="secondary">Send update</button>
+            </form>
+            <form class="scope-box field-stack" id="feedback-form" hidden>
+              <h3>Feedback</h3>
+              <label for="feedback-rating">Outcome</label>
+              <select id="feedback-rating">
+                <option value="helpful">Helpful</option>
+                <option value="needs-work">Needs work</option>
+              </select>
+              <label for="feedback-correction">Correction or preference</label>
+              <textarea id="feedback-correction" rows="2" maxlength="2000"></textarea>
+              <label for="feedback-kind">Save correction as</label>
+              <select id="feedback-kind">
+                <option value="preference">Preference</option>
+                <option value="fact">Fact</option>
+              </select>
+              <label for="feedback-workflow">Workflow name</label>
+              <input id="feedback-workflow" maxlength="80" placeholder="Optional">
+              <button type="submit" class="secondary">Save feedback</button>
+            </form>
+            <p id="task-message" class="muted" role="status" hidden></p>
+            <p id="task-error" class="error" role="alert" hidden></p>
+            <details id="timeline-panel" class="timeline" hidden>
+              <summary>Timeline</summary>
+              <ol id="task-timeline" class="info-list"></ol>
+            </details>
+          </section>
+          <div id="task-empty" class="card inset task-empty">
+            <h3>No task selected</h3>
+            <p class="muted">Choose a request to see its details.</p>
+          </div>
+        </div>
+      </section>
+      <section id="plugins" tabindex="-1" class="dashboard-section" aria-labelledby="plugins-heading">
+        <div class="section-title page-title">
+          <div><h2 id="plugins-heading">Plugins</h2><p>Apps your agent can work with.</p></div>
+        </div>
+        <p id="plugins-empty" class="muted" role="status">Checking your apps…</p>
+        <div id="plugin-cards" data-heading="h3"></div>
+        <h3 class="agent-heading" id="plugin-catalog-heading">Add plugins</h3>
+        <div id="plugin-catalog" aria-labelledby="plugin-catalog-heading"></div>
+        <div id="agent-list" data-heading="h3"></div>
+        <details id="hosted-mcp-card" class="scope-box">
+          <summary>Hosted connectors</summary>
+          <p id="hosted-mcp-message" class="muted" role="status" hidden></p>
+          <p id="hosted-mcp-error" class="error" role="alert" hidden></p>
+          <div id="hosted-mcp-review" class="field-stack" hidden>
+            <label for="hosted-mcp-select">Connector</label>
+            <select id="hosted-mcp-select"></select>
+            <dl class="metadata">
+              <dt>Resource</dt><dd id="hosted-mcp-resource"></dd>
+              <dt>Sign-in issuer</dt><dd id="hosted-mcp-issuer"></dd>
+              <dt>OAuth scopes</dt><dd><ul id="hosted-mcp-scopes" class="info-list"></ul></dd>
+              <dt>Allowed tools</dt><dd><ul id="hosted-mcp-tools" class="info-list"></ul></dd>
+            </dl>
+            <p id="hosted-mcp-status" class="muted" role="status" tabindex="-1"></p>
+            <div class="plugin-actions">
+              <button type="button" id="hosted-mcp-start">Prepare sign-in</button>
+              <a id="hosted-mcp-open" target="_blank" rel="noopener noreferrer" hidden>Open provider sign-in in your browser</a>
+              <button type="button" id="hosted-mcp-unlink" class="secondary" hidden>Unlink from this Mac</button>
+            </div>
+            <div id="hosted-mcp-confirm" class="scope-box" role="group" aria-labelledby="hosted-mcp-confirm-title" hidden>
+              <h3 id="hosted-mcp-confirm-title" tabindex="-1"></h3>
+              <p>Unlinking stops the connector and removes its saved access on this Mac. You can also revoke access in your provider’s account settings.</p>
+              <div class="plugin-actions">
+                <button type="button" id="hosted-mcp-unlink-confirm" class="secondary">Confirm unlink</button>
+                <button type="button" id="hosted-mcp-unlink-cancel" class="secondary">Keep connection</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="hosted-mcp-refresh" class="secondary">Refresh connector status</button>
+        </details>
+        <p><a href="#connections">Phone pairing, models and Mac access</a></p>
+      </section>
+      <section id="connections" tabindex="-1" class="dashboard-section" aria-labelledby="connections-heading">
+        <div class="section-title page-title">
+          <div><h2 id="connections-heading">Connections</h2><p>See which services and devices are available and what they can do.</p></div>
+          <button type="button" id="refresh-connections" class="secondary">Refresh connections</button>
+        </div>
+        <p id="connection-status" class="muted" role="status">Checking connections…</p>
+        <p id="connection-error" class="error" role="alert" hidden></p>
+        <ul id="connection-cards" class="connection-grid" aria-label="Service and device connections"></ul>
+        <details id="standing-access-card" class="scope-box">
+          <summary>Reads without asking</summary>
+          <p class="muted">Allow the agent to read these without a card each time. Sending, deleting, sharing and spending always ask first.</p>
+          <ul id="standing-reads" aria-label="Apps the agent may read"></ul>
+          <ul id="standing-roots" aria-label="Folders the agent may read"></ul>
+          <form id="standing-root-form">
+            <label for="standing-root-path">Folder on this Mac <input id="standing-root-path" type="text" autocomplete="off" spellcheck="false" placeholder="/Users/you/Desktop"></label>
+            <button type="submit">Allow reading this folder</button>
+          </form>
+          <p id="standing-error" class="error" role="alert" hidden></p>
+        </details>
+        <details id="apps-card" class="scope-box">
+          <summary>Apps on this Mac and paired phones</summary>
+          <p class="muted">This list shows installation. Check the plugin cards for connected actions. Sensitive categories need approval.</p>
+          <ul id="app-categories" aria-label="Sensitive app categories"></ul>
+          <label for="app-filter">Filter installed apps <input type="search" id="app-filter" maxlength="100" autocomplete="off"></label>
+          <ul id="app-list" aria-label="Installed apps"></ul>
+          <p id="app-list-empty" class="muted" role="status" hidden>No matching apps.</p>
+          <p id="apps-error" class="error" role="alert" hidden></p>
+        </details>
+        <details id="relay-card" class="scope-box">
+          <summary>Phone away from home</summary>
+          <p id="link-summary" class="muted" role="status">Open to see whether a phone is connected.</p>
+          <form id="link-form">
+            <label for="link-address">Connection server address <input id="link-address" type="url" autocomplete="off" spellcheck="false" placeholder="https://personal-agent-signal.example.workers.dev" aria-describedby="link-address-help" required></label>
+            <p id="link-address-help" class="muted">It comes from the one-time deploy in relay/worker/README.md. It only helps the phone and this Mac find each other.</p>
+            <button type="submit">Show pairing code</button>
+          </form>
+          <ul id="link-missing" class="muted" hidden></ul>
+          <div id="link-pairing" hidden>
+            <p>On your phone, open Personal Agent and choose Scan code.</p>
+            <div id="link-code"></div>
+            <label for="link-uri">Or paste this code into the app <input id="link-uri" type="text" readonly spellcheck="false"></label>
+          </div>
+          <button type="button" id="link-unpair" class="secondary" hidden>Remove paired phone</button>
+          <p id="link-error" class="error" role="alert" hidden></p>
+        </details>
+        <details id="models-card" class="scope-box">
+          <summary>Models: free or own key</summary>
+          <p id="models-summary" class="muted" role="status">Open to see which models are ready.</p>
+          <div id="local-model">
+            <p id="local-model-summary" class="muted" role="status"></p>
+            <button type="button" id="local-model-install" class="secondary" hidden>Download local model</button>
+          </div>
+          <ul id="models-list" aria-label="Model providers"></ul>
+          <form id="models-form">
+            <label for="models-provider">Provider
+              <select id="models-provider">
+                <option value="gemini">Google Gemini (free tier)</option>
+                <option value="custom">Another OpenAI-compatible provider</option>
+              </select>
+            </label>
+            <div id="models-custom" hidden>
+              <label for="models-name">Short name <input id="models-name" autocomplete="off" pattern="[a-z][a-z0-9\-]{1,31}" maxlength="32"></label>
+              <label for="models-address">Address <input id="models-address" type="url" autocomplete="off" placeholder="https://api.example.com/v1"></label>
+            </div>
+            <label for="models-model">Model name <input id="models-model" autocomplete="off" maxlength="100" required></label>
+            <label for="models-key">API key <input id="models-key" type="password" autocomplete="off" required></label>
+            <p class="muted">The key is saved in your Mac keychain, never in the dashboard. Saving does not approve sending anything.</p>
+            <button type="submit">Save key</button>
+          </form>
+          <p id="models-error" class="error" role="alert" hidden></p>
+        </details>
+        <p id="access-error" class="error" role="alert" hidden></p>
+        <p id="access-message" class="muted" role="status" hidden></p>
+        <div class="access-grid connection-access">
+          <section class="card inset" id="mac-capabilities" tabindex="-1" aria-labelledby="inventory-heading">
+            <div class="section-title">
+              <h3 id="inventory-heading">Mac capabilities</h3>
+              <button type="button" id="refresh-inventory" class="text-button">Refresh inventory</button>
+            </div>
+            <p id="inventory-summary" class="muted">Loading Mac metadata…</p>
+            <dl id="inventory-status" class="metadata"></dl>
+            <details><summary>Installed tools</summary><ul id="inventory-tools" class="info-list"></ul></details>
+            <details><summary>Installed apps</summary><ul id="inventory-apps" class="info-list"></ul></details>
+            <details><summary>Local skills</summary><ul id="inventory-skills" class="info-list"></ul></details>
+            <details><summary>Models and connections</summary><ul id="inventory-connections" class="info-list"></ul></details>
+          </section>
+          <section class="card inset" id="task-grants" tabindex="-1" aria-labelledby="grants-heading">
+            <h3 id="grants-heading">Task grants</h3>
+            <p id="grants-empty" class="muted">There are no saved task grants.</p>
+            <ul id="grants-list" class="entry-list"></ul>
+          </section>
+          <section class="card inset" id="mobile-access" tabindex="-1" aria-labelledby="mobile-access-heading">
+            <h3 id="mobile-access-heading">Paired devices</h3>
+            <p id="mobile-access-error" class="error" role="alert" hidden></p>
+            <p id="mobile-access-message" class="muted" role="status" hidden></p>
+            <div class="task-actions">
+              <button type="button" id="pair-device" class="secondary">Create pairing code</button>
+              <button type="button" id="refresh-devices" class="text-button">Refresh devices</button>
+            </div>
+            <div id="pairing-instructions" class="scope-box" hidden>
+              <p>Enter this code on the phone’s Personal Agent page.</p>
+              <p><strong id="pairing-code"></strong></p>
+              <p id="pairing-expiry" class="muted"></p>
+            </div>
+            <p id="devices-empty" class="muted">No devices have been paired.</p>
+            <p id="mobile-slack-read-status" class="muted" role="status" hidden></p>
+            <ul id="devices-list" class="entry-list"></ul>
+            <details id="android-note-setup">
+              <summary>Send a private note to Android</summary>
+              <form id="android-note-form" class="field-stack scope-box">
+                <label for="android-note-device">Paired Android device</label>
+                <select id="android-note-device" required><option value="">Pair Android to continue</option></select>
+                <label for="android-note-title">Note title</label>
+                <input id="android-note-title" maxlength="120" required>
+                <label for="android-note-text">Exact note text</label>
+                <textarea id="android-note-text" maxlength="8000" rows="5" required></textarea>
+                <label class="choice"><input id="android-note-approve" type="checkbox" required> Approve saving this exact note on the selected phone</label>
+                <div><button id="android-note-submit" type="submit" class="secondary">Send approved note to Android</button></div>
+              </form>
+              <p id="android-note-status" class="muted" role="status" hidden></p>
+              <p id="android-note-error" class="error" role="alert" hidden></p>
+            </details>
+            <details id="mobile-routines">
+              <summary>Workflows available on the phone</summary>
+              <p id="mobile-routine-empty" class="muted">Pair a device and save a verified workflow to share it with the phone.</p>
+              <form id="mobile-routine-form" class="field-stack scope-box" hidden>
+                <label for="mobile-routine-device">Paired device</label>
+                <select id="mobile-routine-device" required></select>
+                <label for="mobile-routine-workflow">Verified workflow revision</label>
+                <select id="mobile-routine-workflow" required></select>
+                <ul id="mobile-routine-files" class="info-list" aria-label="Verified workflow files"></ul>
+                <label class="choice"><input id="mobile-routine-consent" type="checkbox" required> Allow this device to run this revision in a fresh isolated folder</label>
+                <button type="submit" class="secondary">Allow workflow on this device</button>
+              </form>
+              <ul id="mobile-routine-grants" class="entry-list"></ul>
+            </details>
+          </section>
+        </div>
+      </section>
+      <section id="memory-access" tabindex="-1" class="dashboard-section" aria-labelledby="memory-access-heading">
+        <div class="section-title page-title">
+          <div><h2 id="memory-access-heading">Memory and settings</h2><p>Review what the agent remembers and which routines it can reuse.</p></div>
+        </div>
+        <details id="answer-memory-card" class="scope-box">
+          <summary>What I remember</summary>
+          <div id="answer-memory-list" role="status"></div>
+        </details>
+        <details id="settings-card" class="scope-box">
+          <summary>Battery and settings backup</summary>
+          <p id="settings-summary" class="muted" role="status">Open to see how the Mac behaves with the lid closed.</p>
+          <form id="power-form">
+            <label><input type="checkbox" id="power-enabled"> Keep working with the lid closed</label>
+            <label for="power-threshold">Sleep when the battery reaches (%) <input id="power-threshold" type="number" min="10" max="90" step="1" value="10" required></label>
+            <button type="submit">Save battery setting</button>
+          </form>
+          <p class="muted">With the charger in, the Mac stays awake. At the chosen level on battery it sleeps normally and tasks wait. Nothing is lost.</p>
+          <h3>Voice</h3>
+          <label><input type="checkbox" id="mac-listener" disabled> Listen for “Hey Baby” on this Mac</label>
+          <p class="muted">Works only with the lid open: a MacBook switches off its microphone when the lid is closed. With the lid closed, use Hey Baby on your phone.</p>
+          <p id="mac-listener-state" class="muted" role="status" hidden></p>
+          <h3>Move settings to another Mac</h3>
+          <p class="muted">The file holds your profile and these choices. It never holds keys or provider approvals, so the new Mac asks for each approval again.</p>
+          <button type="button" id="settings-export" class="secondary">Download settings</button>
+          <label for="settings-import">Import settings <input id="settings-import" type="file" accept="application/json,.json"></label>
+          <p id="settings-message" class="muted" role="status" hidden></p>
+          <p id="settings-error" class="error" role="alert" hidden></p>
+        </details>
+        <p id="memory-error" class="error" role="alert" hidden></p>
+        <p id="memory-message" class="muted" role="status" hidden></p>
+        <div class="access-grid" id="memory-grid">
+          <form id="profile-form" class="card inset field-stack">
+            <h3>Local profile</h3>
+            <p class="muted form-note">Choose which tasks include this profile when you compose a request.</p>
+            <label for="profile-priorities">Priorities</label>
+            <textarea id="profile-priorities" maxlength="2000" rows="2"></textarea>
+            <label for="profile-preferences">Preferences</label>
+            <textarea id="profile-preferences" maxlength="2000" rows="2"></textarea>
+            <label for="profile-workspaces">Workspaces</label>
+            <textarea id="profile-workspaces" maxlength="2000" rows="2"></textarea>
+            <label for="profile-trustedSources">Trusted sources</label>
+            <textarea id="profile-trustedSources" maxlength="2000" rows="2"></textarea>
+            <label for="profile-context-note">Other context</label>
+            <textarea id="profile-context-note" maxlength="2000" rows="2"></textarea>
+            <button type="submit" class="secondary">Save profile</button>
+          </form>
+          <section class="card inset" id="project-profiles" aria-labelledby="project-profiles-heading">
+            <div class="section-title">
+              <h3 id="project-profiles-heading">Project profiles</h3>
+              <button type="button" id="reload-projects" class="text-button">Refresh profiles</button>
+            </div>
+            <p id="project-profile-error" class="error" role="alert" hidden></p>
+            <p id="project-profile-message" class="muted" role="status" hidden></p>
+            <form id="project-profile-form" class="field-stack">
+              <label for="project-profile-select">Profile</label>
+              <select id="project-profile-select"><option value="">New project</option></select>
+              <p id="project-profile-revision" class="muted" hidden></p>
+              <fieldset id="project-profile-fields" class="scope-box field-stack">
+                <legend>Private project details</legend>
+                <label for="project-name">Name</label>
+                <input id="project-name" maxlength="100" required>
+                <label for="project-priorities">Priorities</label>
+                <textarea id="project-priorities" maxlength="1200" rows="2"></textarea>
+                <label for="project-work-style">Work style</label>
+                <textarea id="project-work-style" maxlength="1200" rows="2"></textarea>
+                <label for="project-notes">Notes</label>
+                <textarea id="project-notes" maxlength="1500" rows="2"></textarea>
+                <details id="project-preferences" class="field-stack">
+                  <summary>People, naming, and sharing</summary>
+                  <label for="project-relevant-people">Relevant people and roles</label>
+                  <textarea id="project-relevant-people" maxlength="1200" rows="2"></textarea>
+                  <label for="project-naming-conventions">Naming conventions</label>
+                  <textarea id="project-naming-conventions" maxlength="1200" rows="2"></textarea>
+                  <label for="project-sharing-preferences">Sharing preferences</label>
+                  <textarea id="project-sharing-preferences" maxlength="1200" rows="2"></textarea>
+                  <p class="muted">These details stay in the project profile. Sharing still needs approval for the specific action.</p>
+                </details>
+                <details id="project-writing-style" class="field-stack">
+                  <summary>Writing style</summary>
+                  <label for="project-email-voice">Email guidance</label>
+                  <textarea id="project-email-voice" maxlength="1200" rows="2"></textarea>
+                  <label for="project-slack-voice">Slack guidance</label>
+                  <textarea id="project-slack-voice" maxlength="1200" rows="2"></textarea>
+                  <label for="project-update-voice">Project update guidance</label>
+                  <textarea id="project-update-voice" maxlength="1200" rows="2"></textarea>
+                  <ul id="project-writing-examples" class="info-list" hidden></ul>
+                  <details id="project-writing-example" hidden>
+                    <summary>Review a writing example</summary>
+                    <div class="field-stack">
+                      <label for="project-example-field">Guidance to update</label>
+                      <select id="project-example-field">
+                        <option value="">Choose a writing style</option>
+                        <option value="emailVoice">Email</option>
+                        <option value="slackVoice">Slack</option>
+                        <option value="projectUpdateVoice">Project update</option>
+                      </select>
+                      <label for="project-example-label">Example source name</label>
+                      <input id="project-example-label" maxlength="100">
+                      <label for="project-example-text">Selected excerpt</label>
+                      <textarea id="project-example-text" maxlength="1200" rows="3"></textarea>
+                      <label for="project-example-task">Source draft task link (optional)</label>
+                      <input id="project-example-task" maxlength="240">
+                      <p class="muted">Edit the guidance above and save the project. The excerpt stays in the project history. Drafts use the guidance you select in Chat.</p>
+                    </div>
+                  </details>
+                </details>
+                <details>
+                  <summary>Trusted sources</summary>
+                  <div class="field-stack" id="project-sources"></div>
+                  <button type="button" id="add-project-source" class="text-button">Add source</button>
+                </details>
+                <details>
+                  <summary>Named destinations</summary>
+                  <p class="muted">Saved names and locations do not grant access.</p>
+                  <div class="field-stack" id="project-destinations"></div>
+                  <button type="button" id="add-project-destination" class="text-button">Add destination</button>
+                </details>
+                <button id="save-project" type="submit" class="secondary">Save project</button>
+              </fieldset>
+              <div class="task-actions" id="project-profile-actions" hidden>
+                <a id="export-project" download>Export revisions</a>
+                <button id="archive-project" type="button" class="text-button">Archive project</button>
+              </div>
+              <details id="project-history" hidden>
+                <summary>Revision history</summary>
+                <div class="field-stack">
+                  <label for="project-history-number">Earlier revision number</label>
+                  <input id="project-history-number" type="number" min="1" step="1">
+                  <button id="preview-project-revision" type="button" class="text-button">Review revision</button>
+                  <dl id="project-history-changes" class="metadata" aria-live="polite"></dl>
+                  <button id="restore-project-revision" type="button" class="secondary" hidden>Restore reviewed revision</button>
+                </div>
+              </details>
+            </form>
+          </section>
+          <section class="card inset" aria-labelledby="learning-heading">
+            <div class="section-title">
+              <h3 id="learning-heading">Daily review</h3>
+              <button id="review-now" type="button" class="text-button">Run local review now</button>
+            </div>
+            <form id="review-settings" class="field-stack">
+              <label class="choice"><input id="review-enabled" type="checkbox"> Schedule a daily review</label>
+              <label for="review-time">Local time</label>
+              <input id="review-time" type="time" required value="18:00">
+              <label class="choice"><input id="review-auto" type="checkbox"> Apply low-risk learned preferences automatically</label>
+              <button type="submit" class="secondary">Save review settings</button>
+            </form>
+          </section>
+          <section class="card inset" aria-labelledby="memories-heading">
+            <div class="section-title">
+              <h3 id="memories-heading">Learned memory</h3>
+              <a href="/api/learning/export" download>Export memory</a>
+            </div>
+            <p id="memory-empty" class="muted">Verified outcomes and your corrections can become saved entries.</p>
+            <ul id="memory-list" class="entry-list"></ul>
+          </section>
+          <section class="card inset" aria-labelledby="workflows-heading">
+            <h3 id="workflows-heading">Workflows</h3>
+            <p id="workflows-empty" class="muted">Verified typed actions can become reusable workflows.</p>
+            <ul id="workflows-list" class="entry-list"></ul>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

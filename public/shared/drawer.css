@@ -1,0 +1,123 @@
+/* Side drawer shared by the phone page and the Mac dashboard. Colours come from the page's own tokens. */
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.icon-button:hover { background: var(--surface-2); }
+.icon-button svg, .drawer-nav svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.drawer { position: fixed; inset: 0; z-index: 20; }
+html:has(.drawer[data-open="true"]) { overflow: hidden; }
+.drawer-scrim { position: absolute; inset: 0; background: rgb(20 20 19 / 45%); }
+.drawer-panel > * { flex: 0 0 auto; min-width: 0; }
+.drawer-panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  width: min(20rem, 85vw);
+  padding: max(.75rem, env(safe-area-inset-top)) .75rem max(.75rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border-inline-end: 1px solid var(--border);
+  animation: drawer-in .2s ease-out;
+}
+@keyframes drawer-in { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .drawer-panel { animation: none; } }
+
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.drawer-title { margin: 0; padding-inline-start: .5rem; font-family: var(--serif); font-size: 1.2rem; }
+.drawer ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; margin: 0; padding: 0; list-style: none; }
+.drawer-nav a, .drawer-recent a {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 44px;
+  padding: .4rem .6rem;
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.drawer-nav a:hover, .drawer-recent a:hover { background: var(--surface-2); }
+.drawer-nav a[aria-current="page"] { background: var(--surface-2); font-weight: 600; }
+.drawer-recent h2 { margin: .25rem 0; padding-inline: .6rem; color: var(--muted); font: 600 .8rem/1.4 system-ui, sans-serif; }
+.drawer-recent a { display: block; align-content: center; font-size: .92rem; overflow-wrap: anywhere; }
+.drawer-panel [data-drawer-footer] {
+  margin: auto 0 0;
+  padding: .75rem .6rem 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .85rem;
+}
+@media (forced-colors: active) {
+  .drawer-nav a[aria-current="page"] { outline: 2px solid LinkText; outline-offset: -2px; }
+}
+
+.drawer-search { display: grid; gap: .25rem; }
+.drawer-search label { margin: 0; padding-inline: .6rem; color: var(--muted); font: 600 .8rem/1.4 system-ui, sans-serif; }
+.drawer-search input { width: 100%; min-height: 44px; padding: .4rem .6rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+.drawer-count { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.drawer-results[hidden], .drawer-none[hidden] { display: none; }
+.drawer .drawer-results a { display: grid; white-space: normal; }
+.drawer-result-title { overflow-wrap: anywhere; }
+.drawer-result-group { color: var(--muted); font-size: .8rem; }
+.drawer-none p { margin: 0 0 .5rem; padding-inline: .6rem; color: var(--muted); }
+
+/* The tooltip of an icon button: the same words as its name, on hover and on keyboard focus. */
+.icon-button[data-tip] { position: relative; }
+.icon-button[data-tip]:focus-visible::after, .icon-button[data-tip]:active::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: 12rem;
+  padding: .35rem .6rem;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font: .8rem/1.35 system-ui, sans-serif;
+  text-align: start;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .icon-button[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline-start: 0;
+    z-index: 30;
+    width: max-content;
+    max-width: 12rem;
+    padding: .35rem .6rem;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font: .8rem/1.35 system-ui, sans-serif;
+    text-align: start;
+    pointer-events: none;
+  }
+}
+.icon-button[data-tip-side="end"]::after { inset-inline: auto 0 !important; }
+.icon-button[data-tip-side="top"]::after { top: auto !important; bottom: calc(100% + 6px); }

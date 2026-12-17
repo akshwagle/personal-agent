@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<dictionary title="Notes Terminology">
+	<xi:include href="file:///System/Library/ScriptingDefinitions/CocoaStandard.sdef" xpointer="xpointer(/dictionary/suite)" xmlns:xi="http://www.w3.org/2003/XInclude"/>
+	<suite name="Notes Suite" code="note" description="Terms and Events for controlling the Notes application">
+		<command name="show" code="noteshow" description="Show an object in the UI">
+			<direct-parameter description="the object to show" type="specifier"/>
+		</command>
+		<command name="open note location" code="noteopen" description="Open a note URL.">
+			<direct-parameter description="the URL" type="text"/>
+		</command>
+		<class name="account" code="acct" description="a Notes account" plural="accounts">
+			<property name="name" code="pnam" type="text" description="the name of the account"/>
+			<property name="id" code="ID  " type="text" access="r" description="the unique identifier of the account"/>
+			<element type="folder"/>
+			<element type="note"/>
+		</class>
+		<class name="note" code="note" description="a note in the Notes application">
+			<property name="name" code="pnam" type="text" description="the name of the note"/>
+			<property name="id" code="ID  " type="text" access="r" description="the unique identifier of the note"/>
+			<property name="body" code="body" type="text" description="the HTML content of the note"/>
+			<property name="plaintext" code="text" type="text" access="r" description="the plaintext content of the note"/>
+			<property name="creation date" code="ascd" type="date" access="r" description="the creation date of the note"/>
+			<property name="password protected" code="pwpr" type="boolean" access="r" description="Is the note password protected?"/>
+			<property name="secret thing" code="scrt" type="text" access="r" hidden="yes"/>
+			<responds-to command="show"/>
+		</class>
+		<class name="folder" code="cfol" description="a folder containing notes">
+			<property name="name" code="pnam" type="text" description="the name of the folder"/>
+			<property name="id" code="ID  " type="text" access="r" description="the unique identifier of the folder"/>
+			<element type="note"/>
+		</class>
+	</suite>
+</dictionary>

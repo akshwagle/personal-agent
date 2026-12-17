@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#262624" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Send work to your Personal Agent and review it from your phone.">
+  <title>Personal Agent</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="/drawer.css">
+  <link rel="stylesheet" href="/plugins.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/conversation.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="top-inner">
+      <button id="menu-button" type="button" class="icon-button" aria-label="Open menu" data-tip="Open menu" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+      <div class="top-status" data-quiet>
+        <span id="wake-indicator" class="wake" role="status" hidden></span>
+        <span id="connection" class="connection" role="status">Connecting…</span>
+      </div>
+      <a id="top-new-command" class="icon-button" href="/?view=command" aria-label="New command" data-tip="New command" data-tip-side="end" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H5v14h14v-7M17.5 3.5l3 3L12 15l-4 1 1-4z"/></svg>
+      </a>
+    </div>
+  </header>
+  <main class="shell" id="main" tabindex="-1">
+    <p id="battery-line" class="hint" role="status" hidden>Mac battery low, tasks will wait.</p>
+    <p id="sleep-line" class="hint" role="status" hidden>Mac sleep is still switched off. Check the dashboard on the Mac.</p>
+    <section id="pair" class="panel" aria-labelledby="pair-title" hidden>
+      <h1 id="pair-title" tabindex="-1">Pair this device</h1>
+      <p id="pair-hint">Enter the pairing code generated on your Mac.</p>
+      <div id="pair-scan" class="stack" hidden>
+        <p>On your Mac, open Plugins, then Phone pairing, models and Mac access, then Phone away from home, and choose Show pairing code.</p>
+        <button type="button" id="pair-scan-button" class="primary">Scan code</button>
+      </div>
+      <form id="pair-form" class="stack">
+        <label for="pair-code">Pairing code</label>
+        <input id="pair-code" name="code" type="text" maxlength="100" required autocomplete="one-time-code" autocapitalize="off" spellcheck="false">
+        <label for="device-name">Device name (optional)</label>
+        <input id="device-name" name="name" type="text" maxlength="80" placeholder="My phone" autocomplete="off">
+        <button type="submit" class="primary">Pair device</button>
+      </form>
+      <p id="pair-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="command" aria-labelledby="command-title" hidden>
+      <div class="hello">
+        <img src="/icon.svg" width="48" height="48" alt="">
+        <h1 id="command-title" tabindex="-1">Good day</h1>
+        <p id="mic-hint" class="hint">Or say “Hey Baby” followed by your request.</p>
+      </div>
+      <section id="first-run" class="panel stack" aria-labelledby="first-run-title" hidden>
+        <h2 id="first-run-title">Set up in three steps</h2>
+        <ol class="stack setup-steps">
+          <li><strong>Pair your phone</strong><p class="hint">Done. This phone is paired.</p></li>
+          <li><strong>Connect your apps</strong><p><a class="secondary" href="/?view=plugins">Open Plugins</a></p></li>
+          <li><strong>Try a command</strong><p class="hint">The example only fills the box. You press Send.</p>
+            <button id="first-run-try" type="button" class="secondary">Fill the example</button></li>
+        </ol>
+        <button id="first-run-skip" type="button" class="secondary quiet">Skip setup</button>
+      </section>
+      <section id="habits" class="panel stack" aria-labelledby="habits-title" hidden>
+        <h2 id="habits-title">Suggested for you</h2>
+        <p class="hint">Based on what you have asked before. Kept on your Mac.</p>
+        <ul id="habit-list" class="stack"></ul>
+      </section>
+      <section id="routines" class="panel stack next" aria-labelledby="routines-title" hidden>
+        <h2 id="routines-title">Saved routines</h2>
+        <p>These exact versions were approved on your Mac.</p>
+        <ul id="routine-list" class="rows"></ul>
+      </section>
+      <details id="relay-panel" class="panel stack options">
+        <summary>Ask your Mac from anywhere</summary>
+        <p class="hint">Sent through a relay that only carries encrypted messages. Plain questions are answered by the Mac. Anything that needs approval waits there for you.</p>
+        <form id="relay-pair" class="stack" autocomplete="off">
+          <label for="relay-code">Pairing link from your Mac</label>
+          <input id="relay-code" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="personalagent://pair?…" required>
+          <p class="hint">On the Mac, open Phone away from home and choose Show pairing code. The link expires after 10 minutes.</p>
+          <div class="button-row"><button type="submit" class="primary">Pair with the Mac</button></div>
+        </form>
+        <form id="relay-send" class="stack" autocomplete="off" hidden>
+          <label for="relay-text">Ask your Mac</label>
+          <textarea id="relay-text" rows="3" maxlength="3000" required></textarea>
+          <div class="button-row">
+            <button type="submit" class="primary">Send to the Mac</button>
+            <button id="relay-remove" type="button" class="secondary quiet">Remove pairing</button>
+            <button id="relay-remove-confirm" type="button" class="secondary quiet" hidden>Confirm removing pairing</button>
+            <button id="relay-remove-cancel" type="button" class="secondary quiet" hidden>Keep pairing</button>
+          </div>
+          <ul id="relay-results" class="stack" aria-live="polite"></ul>
+        </form>
+        <p id="relay-error" class="error" role="alert" hidden></p>
+      </details>
+      <ol id="conversation" class="thread" aria-label="Conversation" aria-live="polite" hidden></ol>
+      <section id="understood" class="panel stack understood" aria-labelledby="understood-title" hidden>
+        <h2 id="understood-title" tabindex="-1">Check before running</h2>
+        <p id="understood-summary" class="body-text"></p>
+        <p id="understood-missing" class="hint" hidden></p>
+        <p id="understood-note" class="hint" hidden></p>
+        <div class="button-row">
+          <button id="understood-run" type="button" class="primary">Run</button>
+          <button id="understood-edit" type="button" class="secondary">Edit</button>
+          <button id="understood-cancel" type="button" class="secondary">Cancel</button>
+        </div>
+      </section>
+      <section id="review" class="panel stack next" aria-labelledby="review-title" hidden>
+        <h2 id="review-title" tabindex="-1">Review command</h2>
+        <p id="review-summary" class="body-text"></p>
+        <dl id="review-scope" class="metadata"></dl>
+        <section id="review-calendar" class="stack" aria-labelledby="review-calendar-heading" hidden>
+          <h3 id="review-calendar-heading">Exact Calendar event</h3>
+          <dl id="review-calendar-details" class="metadata"></dl>
+        </section>
+        <section id="review-gmail" class="stack" aria-labelledby="review-gmail-heading" hidden>
+          <h3 id="review-gmail-heading">Exact Gmail message</h3>
+          <dl id="review-gmail-details" class="metadata"></dl>
+          <h3 id="review-gmail-body-heading">Message body</h3>
+          <pre id="review-gmail-body" tabindex="0" aria-labelledby="review-gmail-body-heading"></pre>
+        </section>
+        <section id="review-drive" class="stack" aria-labelledby="review-drive-heading" hidden>
+          <h3 id="review-drive-heading">Exact Drive folder</h3>
+          <dl id="review-drive-details" class="metadata"></dl>
+        </section>
+        <section id="review-drive-text-upload" class="stack" aria-labelledby="review-drive-text-upload-heading" hidden>
+          <h3 id="review-drive-text-upload-heading">Exact Drive text upload</h3>
+          <dl id="review-drive-text-upload-details" class="metadata"></dl>
+          <h4 id="review-drive-text-upload-after-heading">Text to create</h4>
+          <pre id="review-drive-text-upload-after" tabindex="0" aria-labelledby="review-drive-text-upload-after-heading"></pre>
+        </section>
+        <section id="review-drive-text" class="stack" aria-labelledby="review-drive-text-heading" hidden>
+          <h3 id="review-drive-text-heading">Exact Drive text replacement</h3>
+          <dl id="review-drive-text-details" class="metadata"></dl>
+          <h4 id="review-drive-text-before-heading">Current text</h4>
+          <p id="review-drive-text-empty" class="hint" hidden>The current file is empty.</p>
+          <pre id="review-drive-text-before" tabindex="0" aria-labelledby="review-drive-text-before-heading"></pre>
+          <h4 id="review-drive-text-after-heading">Replacement text</h4>
+          <pre id="review-drive-text-after" tabindex="0" aria-labelledby="review-drive-text-after-heading"></pre>
+        </section>
+        <section id="review-drive-file-share" class="stack" aria-labelledby="review-drive-file-share-heading" hidden>
+          <h3 id="review-drive-file-share-heading">Exact Drive file and viewer</h3>
+          <dl id="review-drive-file-share-details" class="metadata"></dl>
+          <p id="review-drive-file-share-risk-note" class="hint"></p>
+          <a id="review-drive-file-share-link" class="secondary" rel="noopener noreferrer" target="_blank">Open the reviewed Drive file</a>
+        </section>
+        <section id="review-github-draft-release" class="stack" aria-labelledby="review-github-draft-release-heading" hidden>
+          <h3 id="review-github-draft-release-heading">Exact GitHub draft release</h3>
+          <dl id="review-github-draft-release-details" class="metadata"></dl>
+          <h4 id="review-github-draft-release-notes">Release notes as submitted</h4>
+          <p id="review-github-draft-release-empty" class="hint" hidden>No release notes were entered.</p>
+          <pre id="review-github-draft-release-body" tabindex="0" aria-labelledby="review-github-draft-release-notes"></pre>
+        </section>
+        <section id="review-slack-batch" class="stack" aria-labelledby="review-slack-batch-heading" hidden>
+          <h3 id="review-slack-batch-heading">Exact Slack messages in order</h3>
+          <ol id="review-slack-batch-steps" class="rows"></ol>
+        </section>
+        <div id="review-checks-wrap" hidden>
+          <h3>Checks</h3>
+          <ul id="review-checks" class="text-list"></ul>
+        </div>
+        <details id="review-file" hidden>
+          <summary>Review exact file content</summary>
+          <pre id="review-file-content"></pre>
+        </details>
+        <div id="review-reply" hidden>
+          <h3 id="review-reply-heading">Exact reply to send</h3>
+          <pre id="review-reply-text" tabindex="0" aria-labelledby="review-reply-heading"></pre>
+        </div>
+        <div class="button-row">
+          <button id="approve" type="button" class="primary">Approve and run</button>
+          <button id="edit" type="button" class="secondary">Edit command</button>
+        </div>
+      </section>
+      <section id="pending" class="panel stack next" aria-labelledby="pending-title" hidden>
+        <h2 id="pending-title" tabindex="-1">Approval awaiting a receipt</h2>
+        <p>Check whether your Mac saved the task. Recovering the receipt only looks up your request.</p>
+        <div class="button-row">
+          <button id="recover" type="button" class="primary">Recover receipt</button>
+          <button id="retry-approved" type="button" class="secondary" hidden>Retry approved submission</button>
+        </div>
+      </section>
+      <section id="receipt" class="panel stack next" aria-labelledby="receipt-title" hidden>
+        <h2 id="receipt-title" tabindex="-1">Queued on your Mac</h2>
+        <p id="receipt-message"></p>
+        <div class="button-row">
+          <a id="receipt-link" class="primary" href="/?view=today">View task</a>
+          <button id="new-command" type="button" class="secondary">New command</button>
+        </div>
+      </section>
+      <p id="command-status" class="hint" role="status" hidden></p>
+      <p id="command-error" class="error" role="alert" hidden></p>
+      <div id="command-chips" class="chips" role="group" aria-label="Suggestions" hidden></div>
+      <div id="share-chips" class="chips" role="group" aria-label="What to do with the shared text" hidden>
+        <button type="button" class="chip">Summarize this</button>
+        <button type="button" class="chip">Save this to Drive</button>
+        <button type="button" class="chip">Reply to this</button>
+      </div>
+      <section id="voice-reviews" class="panel stack quiet-panel" aria-labelledby="voice-reviews-title" hidden>
+        <h2 id="voice-reviews-title" tabindex="-1">Spoken requests to review</h2>
+        <ul id="voice-review-list" class="rows"></ul>
+        <p id="voice-review-status" class="hint" role="status" hidden></p>
+      </section>
+      <form id="command-form" class="panel stack ask" autocomplete="off">
+        <label for="prompt" id="prompt-label">Ask your agent</label>
+        <textarea id="prompt" name="prompt" placeholder="Type a command or ask a question" rows="2" maxlength="3000" required></textarea>
+        <details id="command-options" class="options">
+          <summary>More options</summary>
+          <p><a id="choose-plugin" href="/?view=plugins">Choose a plugin</a></p>
+          <label class="choice"><input id="auto-understand" type="checkbox" checked>Understand my command automatically</label>
+          <p class="hint">Turn this off or choose a task type to fill in a form yourself.</p>
+        <div class="form-row">
+          <label for="mode">Task type
+            <select id="mode">
+              <option value="chat">Chat or draft</option>
+              <option value="file">Create a file</option>
+              <option value="reminder">Set a reminder</option>
+              <option value="slack-read">Read Slack channel history</option>
+              <option value="external-action">Reply in Slack</option>
+              <option value="slack-post">Post in a public Slack channel</option>
+              <option value="slack-dm">Send a Slack direct message</option>
+              <option value="calendar-create">Create a Google Calendar event</option>
+              <option value="gmail-send">Send a Gmail message</option>
+              <option value="gmail-reply">Reply in an allowed Gmail thread</option>
+              <option value="github-draft-release" hidden disabled>Create a GitHub draft release</option>
+              <option value="drive-folder">Create a limited-access Drive folder</option>
+              <option value="drive-text-upload">Create a Google Drive text file</option>
+              <option value="drive-text">Replace a Google Drive text file</option>
+              <option value="drive-file-share" hidden disabled>Share a Google Drive text file</option>
+            </select>
+          </label>
+          <label for="runner">Runner
+            <select id="runner">
+              <option value="business">ChatGPT Business</option>
+              <option value="ollama">Ollama · offline</option>
+              <option value="cloud" disabled>Free or own key · leaves the Mac</option>
+              <option value="local" disabled>On the agent host</option>
+            </select>
+          </label>
+        </div>
+        </details>
+        <div id="file-fields" class="stack section-fields" hidden>
+          <label for="file-path">File name in an isolated folder</label>
+          <input id="file-path" type="text" placeholder="checklist.md" maxlength="120" autocapitalize="off" spellcheck="false">
+          <label for="file-content">File content</label>
+          <textarea id="file-content" rows="4" maxlength="60000" spellcheck="false"></textarea>
+          <label for="file-check">Verification</label>
+          <select id="file-check">
+            <option value="text">Compare saved text</option>
+            <option value="json">Parse JSON and compare saved text</option>
+            <option value="javascript">Check JavaScript syntax and compare saved text</option>
+          </select>
+        </div>
+        <div id="reminder-fields" class="stack section-fields" hidden>
+          <label for="reminder-at">Remind me at</label>
+          <input id="reminder-at" type="datetime-local">
+          <p class="hint">The time uses this device’s time zone.</p>
+        </div>
+        <fieldset id="slack-read-fields" class="stack section-fields" hidden disabled>
+          <legend>Slack channel history</legend>
+          <label for="slack-read-workspace">Slack workspace to read</label>
+          <select id="slack-read-workspace" aria-describedby="slack-read-status" required><option value="">Choose a workspace</option></select>
+          <p id="slack-read-status" class="hint" role="status" hidden></p>
+          <div class="button-row">
+            <button id="slack-read-find" type="button" class="secondary" aria-controls="slack-read-channels">Find channels</button>
+            <button id="slack-read-more" type="button" class="secondary" aria-controls="slack-read-channels" hidden>More channels</button>
+          </div>
+          <p id="slack-read-directory-status" class="hint" role="status" hidden></p>
+          <ul id="slack-read-channels" class="rows" aria-label="Channels in this workspace" hidden></ul>
+          <label for="slack-read-channel">Slack channel ID or workspace link</label>
+          <input id="slack-read-channel" type="text" maxlength="240" autocapitalize="off" spellcheck="false" required>
+          <label for="slack-read-start">Start on this phone</label>
+          <input id="slack-read-start" type="datetime-local" required>
+          <label for="slack-read-end">End on this phone</label>
+          <input id="slack-read-end" type="datetime-local" required>
+          <p class="hint">Choose a window of up to seven days. Approve the exact channel and dates before any messages are read.</p>
+        </fieldset>
+        <div id="slack-fields" class="stack section-fields" hidden>
+          <label for="slack-workspace">Slack workspace and sender</label>
+          <select id="slack-workspace" aria-describedby="slack-action-status"><option value="">Choose a workspace</option></select>
+          <p id="slack-action-status" class="hint" role="status" hidden></p>
+          <div id="slack-thread-fields" class="stack" hidden>
+            <label for="slack-thread">Link to the parent Slack message</label>
+            <input id="slack-thread" type="url" maxlength="240" placeholder="https://workspace.slack.com/archives/…" autocapitalize="off" spellcheck="false">
+          </div>
+          <div id="slack-channel-fields" class="stack" hidden>
+            <label for="slack-channel">Link to the public Slack channel</label>
+            <input id="slack-channel" type="url" maxlength="240" placeholder="https://workspace.slack.com/archives/…" autocapitalize="off" spellcheck="false">
+          </div>
+          <fieldset id="slack-dm-fields" class="stack" hidden disabled>
+            <legend>Existing direct conversation</legend>
+            <label for="slack-dm-link">Slack direct conversation link</label>
+            <input id="slack-dm-link" type="url" maxlength="240" placeholder="https://app.slack.com/client/…" autocapitalize="off" spellcheck="false" required>
+            <label for="slack-dm-recipient">Recipient’s Slack member ID</label>
+            <input id="slack-dm-recipient" type="text" maxlength="33" pattern="[UW][A-Z0-9]{5,32}" autocapitalize="off" spellcheck="false" required>
+            <label for="slack-dm-text">Final Slack direct message</label>
+            <textarea id="slack-dm-text" rows="4" maxlength="3000" placeholder="Enter the exact message to send" required></textarea>
+          </fieldset>
+        </div>
+        <section id="slack-batch" class="stack" aria-labelledby="slack-batch-heading" hidden>
+          <h2 id="slack-batch-heading">Slack batch</h2>
+          <p class="hint">Add 2–5 messages to send in order. Drafts stay in this tab.</p>
+          <ol id="slack-batch-drafts" class="rows"></ol>
+          <div class="button-row">
+            <button id="slack-batch-add" type="button" class="secondary">Add to Slack batch</button>
+            <button id="slack-batch-review" type="button" class="primary" disabled>Review Slack batch</button>
+          </div>
+          <p id="slack-batch-status" class="hint" role="status" hidden></p>
+        </section>
+        <fieldset id="calendar-fields" class="stack section-fields" hidden disabled>
+          <legend>Private Calendar event</legend>
+          <p id="calendar-access" class="hint" role="status" hidden></p>
+          <label for="calendar-title">Event title</label>
+          <input id="calendar-title" maxlength="500" required>
+          <label class="choice"><input id="calendar-all-day" type="checkbox">All-day event</label>
+          <div class="form-row">
+            <label for="calendar-start">Start <input id="calendar-start" type="datetime-local" step="1" required></label>
+            <label for="calendar-end"><span id="calendar-end-label">End</span> <input id="calendar-end" type="datetime-local" step="1" required></label>
+          </div>
+          <label for="calendar-zone">Event time zone</label>
+          <input id="calendar-zone" maxlength="100" spellcheck="false" autocapitalize="off" required>
+          <label for="calendar-guests">Guest email addresses (optional)</label>
+          <input id="calendar-guests" type="email" multiple maxlength="4000" autocomplete="off" aria-describedby="calendar-guests-hint">
+          <p id="calendar-guests-hint" class="hint">Separate addresses with commas.</p>
+          <label for="calendar-notify">Guest email notifications to request</label>
+          <select id="calendar-notify">
+            <option value="NONE">None</option>
+            <option value="ALL">All guests</option>
+            <option value="EXTERNAL_ONLY">External guests only</option>
+          </select>
+          <label for="calendar-reminder">Calendar reminders</label>
+          <select id="calendar-reminder">
+            <option value="none">None</option>
+            <option value="default">Calendar defaults</option>
+            <option value="popup">One popup reminder</option>
+          </select>
+          <div id="calendar-minutes-wrap" class="stack" hidden>
+            <label for="calendar-minutes">Minutes before the event</label>
+            <input id="calendar-minutes" type="number" min="0" max="40320" step="1" value="15">
+          </div>
+        </fieldset>
+        <fieldset id="gmail-fields" class="stack section-fields" hidden disabled>
+          <legend>New Gmail message</legend>
+          <p id="gmail-access" class="hint" role="status" hidden></p>
+          <label for="gmail-to">To</label>
+          <input id="gmail-to" type="email" multiple maxlength="4000" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="gmail-recipients-hint" required>
+          <p id="gmail-recipients-hint" class="hint">Separate addresses with commas.</p>
+          <label for="gmail-cc">Cc (optional)</label>
+          <input id="gmail-cc" type="email" multiple maxlength="4000" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <label for="gmail-bcc">Bcc (optional)</label>
+          <input id="gmail-bcc" type="email" multiple maxlength="4000" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <label for="gmail-subject">Subject</label>
+          <input id="gmail-subject" maxlength="240" autocomplete="off" required>
+          <label for="gmail-body">Final plain-text message</label>
+          <textarea id="gmail-body" rows="6" maxlength="12000" required></textarea>
+        </fieldset>
+        <fieldset id="gmail-reply-fields" class="stack section-fields" hidden disabled>
+          <legend>Gmail thread reply</legend>
+          <p id="gmail-reply-access" class="hint" role="status" hidden></p>
+          <label for="gmail-reply-target">Allowed Gmail reply</label>
+          <select id="gmail-reply-target" autocomplete="off" required></select>
+          <dl id="gmail-reply-details" class="metadata"></dl>
+          <label for="gmail-reply-body">Final plain-text reply</label>
+          <textarea id="gmail-reply-body" rows="6" maxlength="12000" autocomplete="off" autocapitalize="off" spellcheck="false" required></textarea>
+        </fieldset>
+        <fieldset id="drive-fields" class="stack section-fields" hidden disabled>
+          <legend>Empty limited-access Drive folder</legend>
+          <p id="drive-access" class="hint" role="status" hidden></p>
+          <dl id="drive-destination" class="metadata"></dl>
+          <label for="drive-folder-name">New folder name</label>
+          <input id="drive-folder-name" maxlength="120" autocomplete="off" required>
+          <label class="choice"><input id="drive-folder-visibility" type="checkbox" required>I understand that people with access to the parent may see the folder’s name and existence</label>
+        </fieldset>
+        <fieldset id="drive-text-upload-fields" class="stack section-fields" hidden disabled>
+          <legend>Google Drive text upload</legend>
+          <p id="drive-text-upload-access" class="hint" role="status" hidden></p>
+          <dl id="drive-text-upload-destination" class="metadata"></dl>
+          <label for="drive-text-upload-name">New file name</label>
+          <input id="drive-text-upload-name" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <label for="drive-text-upload-content">File text</label>
+          <textarea id="drive-text-upload-content" rows="6" maxlength="16384" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="drive-text-upload-limit" required></textarea>
+          <p id="drive-text-upload-limit" class="hint">Up to 16 KiB of plain UTF-8 text. The draft stays in this tab.</p>
+          <label class="choice"><input id="drive-text-upload-sharing-risk" type="checkbox" required aria-describedby="drive-text-upload-sharing-note">I understand sharing can change while Drive creates this file</label>
+          <p id="drive-text-upload-sharing-note" class="hint">The review checks that the parent has owner-only access. Drive can apply sharing changes during creation, so the agent checks the file and its access afterward.</p>
+        </fieldset>
+        <fieldset id="drive-text-fields" class="stack section-fields" hidden disabled>
+          <legend>Google Drive text replacement</legend>
+          <p id="drive-text-access" class="hint" role="status" hidden></p>
+          <dl id="drive-text-destination" class="metadata"></dl>
+          <label for="drive-text-content">Replacement text</label>
+          <textarea id="drive-text-content" rows="6" maxlength="16384" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="drive-text-limit" required></textarea>
+          <p id="drive-text-limit" class="hint">Up to 16 KiB of plain UTF-8 text. The draft stays in this tab.</p>
+          <label class="choice"><input id="drive-text-sharing-risk" type="checkbox" required>I understand sharing can change while Drive saves this replacement</label>
+        </fieldset>
+        <fieldset id="drive-file-share-options" class="stack section-fields" hidden disabled>
+          <legend>Share a Google Drive text file</legend>
+          <p id="drive-file-share-access" class="hint" role="status" hidden></p>
+          <dl id="drive-file-share-destination" class="metadata"></dl>
+          <label for="drive-file-share-recipient">Viewer email address</label>
+          <input id="drive-file-share-recipient" type="email" maxlength="254" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <p id="drive-file-share-risk-note" class="hint">Google keeps the file editable and allows other access changes while it processes this share. Viewers can see the current file, edits made during the request, and future changes. Google can resolve the address to a group and grant its members viewer access. Google may send a sharing notification.</p>
+          <label class="choice"><input id="drive-file-share-risk" type="checkbox" required aria-describedby="drive-file-share-risk-note">I understand the sharing and notification risks</label>
+        </fieldset>
+        <fieldset id="github-draft-release-options" class="stack section-fields" hidden disabled>
+          <legend>GitHub draft release</legend>
+          <p id="github-draft-release-access" class="hint" role="status" hidden></p>
+          <dl id="github-draft-release-destination" class="metadata"></dl>
+          <label for="github-draft-release-tag">Existing GitHub tag</label>
+          <input id="github-draft-release-tag" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <label for="github-draft-release-title">Release title</label>
+          <input id="github-draft-release-title" maxlength="256" autocomplete="off" required>
+          <label for="github-draft-release-body">Release notes (optional)</label>
+          <textarea id="github-draft-release-body" rows="6" maxlength="16000" autocomplete="off" spellcheck="false" aria-describedby="github-draft-release-note"></textarea>
+          <p id="github-draft-release-note" class="hint">The draft stays in this tab. People with push access can see the GitHub draft after creation.</p>
+          <label class="choice"><input id="github-draft-release-prerelease" type="checkbox">Mark the draft as a prerelease</label>
+          <p id="github-draft-release-risk-note" class="hint">The review pins the existing tag object and commit. The tag can move during creation, so the agent checks them again afterward.</p>
+          <label class="choice"><input id="github-draft-release-risk" type="checkbox" required aria-describedby="github-draft-release-risk-note">I understand the tag can move during draft creation</label>
+        </fieldset>
+        <div id="slack-exact-reply" class="stack" hidden>
+          <p id="slack-exact-reply-note" class="hint">Sending here approves the final reply as entered for the selected Slack sender and parent message.</p>
+          <button id="slack-exact-reply-send" type="button" class="secondary" aria-describedby="slack-exact-reply-note" disabled>Send exact Slack reply</button>
+        </div>
+        <div class="button-row send-row">
+          <button id="composer-add" type="button" class="icon-button" aria-label="More options" data-tip="More options" data-tip-side="top" aria-expanded="false" aria-controls="command-options">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button id="review-command" type="submit" class="primary">Review command</button>
+          <button id="save-draft" type="button" class="secondary quiet">Save draft on this phone</button>
+          <button id="clear-draft" type="button" class="secondary quiet" hidden>Clear saved draft</button>
+        </div>
+        <p id="draft-status" class="hint" role="status">Save only if this device can keep these command contents.</p>
+      </form>
+      <details id="phone-file-panel" class="panel stack quiet-panel" hidden>
+        <summary>Send a file to your Mac</summary>
+        <label for="phone-file-picker">File, up to 50 MiB</label>
+        <input type="file" id="phone-file-picker">
+        <p id="phone-file-selection" class="hint" hidden></p>
+        <progress id="phone-file-progress" aria-label="File transfer progress" max="1" value="0" hidden></progress>
+        <div class="button-row">
+          <button type="button" id="phone-file-send" class="primary" disabled>Upload and save on the Mac</button>
+          <button type="button" id="phone-file-cancel" class="secondary" hidden>Cancel transfer</button>
+        </div>
+        <p id="phone-file-status" class="hint" role="status" hidden></p>
+        <a id="phone-file-receipt" hidden>View file task</a>
+      </details>
+      <details id="android-note-panel" class="panel stack quiet-panel" hidden>
+        <summary>Notes from your Mac</summary>
+        <p>Save an approved note on this phone. Its receipt will appear on both devices.</p>
+        <ul id="android-note-list" class="rows"></ul>
+        <p id="android-note-state" class="hint" role="status" hidden></p>
+      </details>
+    </section>
+
+    <section id="today" aria-labelledby="today-title" hidden>
+      <div class="section-heading">
+        <h1 id="today-title" tabindex="-1">Tasks</h1>
+        <p>Tasks and their next steps.</p>
+      </div>
+      <button type="button" id="refresh-today" class="secondary">Refresh tasks</button>
+      <p id="today-error" class="error" role="alert" hidden></p>
+      <p id="today-empty" class="hint" role="status">Loading tasks…</p>
+      <ul id="task-list" class="rows"></ul>
+    </section>
+
+    <section id="task" aria-labelledby="task-title" hidden>
+      <a class="back" href="/?view=today">← Tasks</a>
+      <article class="panel stack">
+        <div class="task-heading">
+          <h1 id="task-title" tabindex="-1">Task</h1>
+          <span id="task-state" class="badge" role="status"></span>
+        </div>
+        <p id="task-shared-from-mac" class="hint" hidden></p>
+        <dl id="task-shared-file-details" class="metadata"></dl>
+        <p id="task-next" class="body-text" hidden></p>
+        <dl id="task-meta" class="metadata"></dl>
+        <dl id="task-slack-read" class="metadata" aria-label="Approved Slack history scope" hidden></dl>
+        <p id="task-result" class="body-text result" hidden></p>
+        <section id="task-agent" class="stack" aria-label="Agent steps" hidden></section>
+        <p id="task-via" class="muted" hidden></p>
+        <button id="task-why" type="button" class="secondary" hidden>Why did you do that?</button>
+        <p id="task-why-text" class="muted body-text" hidden></p>
+        <a id="task-slack-link" class="secondary" rel="noopener noreferrer" hidden></a>
+        <section id="task-slack-handoff" class="stack" aria-labelledby="task-slack-handoff-heading" hidden>
+          <h2 id="task-slack-handoff-heading">Approved Slack reply</h2>
+          <dl id="task-slack-handoff-details" class="metadata"></dl>
+          <h3 id="task-slack-handoff-text-heading">Exact approved text</h3>
+          <pre id="task-slack-handoff-text" tabindex="0" aria-labelledby="task-slack-handoff-text-heading"></pre>
+        </section>
+        <dl id="task-slack-direct" class="metadata" hidden></dl>
+        <section id="task-calendar" class="stack" aria-labelledby="task-calendar-heading" hidden>
+          <h2 id="task-calendar-heading">Approved Calendar event</h2>
+          <dl id="task-calendar-details" class="metadata"></dl>
+          <p id="task-calendar-receipt" class="body-text" hidden></p>
+          <a id="task-calendar-link" class="secondary" rel="noopener noreferrer" target="_blank" hidden></a>
+        </section>
+        <section id="task-gmail" class="stack" aria-labelledby="task-gmail-heading" hidden>
+          <h2 id="task-gmail-heading">Approved Gmail message</h2>
+          <dl id="task-gmail-details" class="metadata"></dl>
+          <h3 id="task-gmail-body-heading">Message body</h3>
+          <pre id="task-gmail-body" tabindex="0" aria-labelledby="task-gmail-body-heading"></pre>
+          <dl id="task-gmail-receipt" class="metadata"></dl>
+          <a id="task-gmail-thread-link" class="secondary" rel="noopener noreferrer" target="_blank" hidden></a>
+        </section>
+        <section id="task-drive" class="stack" aria-labelledby="task-drive-heading" hidden>
+          <h2 id="task-drive-heading">Approved Drive folder</h2>
+          <dl id="task-drive-details" class="metadata"></dl>
+          <a id="task-drive-link" class="secondary" rel="noopener noreferrer" target="_blank" hidden></a>
+        </section>
+        <section id="task-drive-text" class="stack" aria-labelledby="task-drive-text-heading" hidden>
+          <h2 id="task-drive-text-heading">Approved Drive text replacement</h2>
+          <dl id="task-drive-text-details" class="metadata"></dl>
+          <h3 id="task-drive-text-content-heading">Approved replacement text</h3>
+          <pre id="task-drive-text-content" tabindex="0" aria-labelledby="task-drive-text-content-heading"></pre>
+          <dl id="task-drive-text-receipt" class="metadata"></dl>
+          <a id="task-drive-text-link" class="secondary" rel="noopener noreferrer" target="_blank" hidden></a>
+        </section>
+        <section id="task-drive-text-upload" class="stack" aria-labelledby="task-drive-text-upload-heading" hidden>
+          <h2 id="task-drive-text-upload-heading">Approved Drive text upload</h2>
+          <dl id="task-drive-text-upload-details" class="metadata"></dl>
+          <h3 id="task-drive-text-upload-content-heading" hidden>Approved file text</h3>
+          <pre id="task-drive-text-upload-content" tabindex="0" aria-labelledby="task-drive-text-upload-content-heading" hidden></pre>
+          <dl id="task-drive-text-upload-receipt" class="metadata"></dl>
+          <a id="task-drive-text-upload-link" class="secondary" rel="noopener noreferrer" target="_blank" hidden></a>
+        </section>
+        <section id="task-drive-file-share" class="stack" aria-labelledby="task-drive-file-share-heading" hidden>
+          <h2 id="task-drive-file-share-heading">Approved Drive viewer share</h2>
+          <dl id="task-drive-file-share-details" class="metadata"></dl>
+          <dl id="task-drive-file-share-receipt" class="metadata"></dl>
+          <p id="task-drive-file-share-guidance" class="hint" hidden></p>
+          <a id="task-drive-file-share-link" class="secondary" rel="noopener noreferrer" target="_blank" hidden></a>
+        </section>
+        <section id="task-github-draft-release" class="stack" aria-labelledby="task-github-draft-release-heading" hidden>
+          <h2 id="task-github-draft-release-heading">Approved GitHub draft release</h2>
+          <dl id="task-github-draft-release-details" class="metadata"></dl>
+          <h3 id="task-github-draft-release-notes" hidden>Approved release notes</h3>
+          <pre id="task-github-draft-release-body" tabindex="0" aria-labelledby="task-github-draft-release-notes" hidden></pre>
+          <dl id="task-github-draft-release-receipt" class="metadata"></dl>
+          <a id="task-github-draft-release-link" class="secondary" rel="noopener noreferrer" target="_blank" hidden></a>
+        </section>
+        <section id="task-slack-batch" class="stack" aria-labelledby="task-slack-batch-heading" hidden>
+          <h2 id="task-slack-batch-heading">Approved Slack batch</h2>
+          <ol id="task-slack-batch-steps" class="rows"></ol>
+        </section>
+        <section id="task-provider-approval" class="stack section-fields" aria-labelledby="task-provider-title" hidden>
+          <h2 id="task-provider-title"></h2>
+          <p id="task-provider-question" class="body-text"></p>
+          <p id="task-provider-details" class="body-text"></p>
+          <p id="task-provider-expiry" class="hint"></p>
+          <div class="button-row">
+            <button id="provider-allow" type="button" class="primary"></button>
+            <button id="provider-deny" type="button" class="secondary"></button>
+          </div>
+        </section>
+        <div id="task-checks-wrap" hidden>
+          <h2>Verification</h2>
+          <ul id="task-checks" class="text-list"></ul>
+        </div>
+        <div id="task-android-note" class="panel stack" hidden>
+          <button id="task-android-note-open" type="button" class="secondary">Open saved note on this phone</button>
+          <pre id="task-android-note-text" class="command-text" tabindex="0" aria-label="Saved note text" hidden></pre>
+        </div>
+        <div id="task-files-wrap" hidden>
+          <h2>Shared files</h2>
+          <ul id="task-files" class="rows"></ul>
+        </div>
+        <div class="button-row" aria-label="Task controls">
+          <button type="button" id="refresh-task" class="secondary">Refresh task</button>
+          <button type="button" id="pause" class="secondary" hidden>Pause task</button>
+          <button type="button" id="resume" class="primary" hidden>Resume task</button>
+          <button type="button" id="cancel" class="secondary" hidden>Cancel task</button>
+        </div>
+        <p id="task-error" class="error" role="alert" hidden></p>
+      </article>
+    </section>
+
+    <section id="inbox" aria-labelledby="inbox-title" hidden>
+      <div class="section-heading">
+        <h1 id="inbox-title" tabindex="-1">Inbox</h1>
+        <p>Reminders and updates from your Mac.</p>
+      </div>
+      <button type="button" id="refresh-inbox" class="secondary">Refresh inbox</button>
+      <p id="inbox-error" class="error" role="alert" hidden></p>
+      <p id="inbox-empty" class="hint" role="status">Loading inbox…</p>
+      <p id="inbox-event-status" class="hint" role="status" hidden></p>
+      <ul id="inbox-list" class="rows"></ul>
+      <section id="slack-handoff-section" class="panel stack next" aria-labelledby="slack-handoff-title" hidden>
+        <h2 id="slack-handoff-title" tabindex="-1">Slack replies from your Mac</h2>
+        <ul id="slack-handoff-list" class="rows"></ul>
+      </section>
+      <section id="slack-handoff-review" class="panel stack next" aria-labelledby="slack-handoff-review-title" hidden>
+        <h2 id="slack-handoff-review-title" tabindex="-1">Review Slack reply</h2>
+        <dl id="slack-handoff-details" class="metadata"></dl>
+        <h3 id="slack-handoff-text-title">Exact reply to send</h3>
+        <pre id="slack-handoff-text" tabindex="0" aria-labelledby="slack-handoff-text-title"></pre>
+        <div class="button-row">
+          <button type="button" id="slack-handoff-approve" class="primary">Approve and send this Slack reply</button>
+          <button type="button" id="slack-handoff-close" class="secondary">Close review</button>
+        </div>
+      </section>
+      <p id="slack-handoff-status" class="hint" role="status" hidden></p>
+      <section id="reminder-list-section" class="panel stack next" aria-labelledby="reminders-title" hidden>
+        <h2 id="reminders-title">Upcoming reminders</h2>
+        <p>Save a reminder to your phone’s calendar to use its alerts while the Mac is offline.</p>
+        <ul id="reminder-list" class="rows"></ul>
+      </section>
+      <section id="suggestion-list-section" class="panel stack next" aria-labelledby="suggestions-title" hidden>
+        <h2 id="suggestions-title" tabindex="-1">Suggestions from your tasks</h2>
+        <ul id="suggestion-list" class="rows"></ul>
+      </section>
+    </section>
+
+    <section id="plugins" aria-labelledby="plugins-title" hidden>
+      <div class="section-heading"><h1 id="plugins-title" tabindex="-1">Plugins</h1><p>Apps your agent can work with.</p></div>
+      <div id="plugin-empty" class="panel stack quiet-panel">
+        <h2>No plugins to show yet</h2>
+        <p class="hint">Your phone lists them once it reaches your Mac.</p>
+        <button type="button" id="plugin-retry" class="secondary">Check again</button>
+      </div>
+      <div id="plugin-cards"></div>
+      <h2 class="agent-heading" id="plugin-catalog-heading">Add plugins</h2>
+      <div id="plugin-catalog" aria-labelledby="plugin-catalog-heading"></div>
+      <details id="phone-inventory" class="panel stack quiet-panel" hidden>
+        <summary>Installed on this phone</summary>
+        <label for="phone-inventory-filter">Filter installed apps</label>
+        <input id="phone-inventory-filter" type="search" maxlength="100" autocomplete="off">
+        <p id="phone-inventory-status" class="hint" role="status" hidden></p>
+        <ul id="phone-inventory-list" class="rows" aria-label="Apps installed on this phone"></ul>
+      </details>
+      <div id="agent-list"></div>
+    </section>
+
+    <section id="settings" aria-labelledby="settings-title" hidden>
+      <div class="section-heading"><h1 id="settings-title" tabindex="-1">Settings</h1></div>
+      <section class="panel stack quiet-panel" aria-labelledby="alerts-title">
+        <h2 id="alerts-title">Notifications</h2>
+        <p id="notification-status" class="hint" role="status"></p>
+        <div class="button-row">
+          <button type="button" id="enable-notifications" class="primary" hidden>Enable notifications</button>
+          <button type="button" id="disable-notifications" class="secondary" hidden>Turn off on this device</button>
+        </div>
+        <p id="notification-error" class="error" role="alert" hidden></p>
+      </section>
+      <form id="notification-settings" class="panel stack next quiet-panel" hidden>
+        <h2>What sends alerts</h2>
+        <fieldset class="alert-sources" aria-describedby="notification-sources-hint">
+          <legend>Activity</legend>
+          <label class="choice"><input type="checkbox" name="source" value="chat">Chat and drafts</label>
+          <label class="choice"><input type="checkbox" name="source" value="files">Files and routines</label>
+          <label class="choice"><input type="checkbox" name="source" value="system">Reminders, digests, and system alerts</label>
+          <p class="hint" id="notification-sources-hint">Switches change push alerts only. Inbox still shows all activity from this device. Each app has its own switch in Plugins.</p>
+        </fieldset>
+        <details id="alert-more" class="options">
+          <summary>More notification options</summary>
+          <fieldset>
+            <legend>Alert types</legend>
+            <label class="choice"><input type="checkbox" name="kind" value="blocked">Tasks needing attention</label>
+            <label class="choice"><input type="checkbox" name="kind" value="decision">Decisions</label>
+            <label class="choice"><input type="checkbox" name="kind" value="reminder">Reminders</label>
+            <label class="choice"><input type="checkbox" name="kind" value="digest">Digests</label>
+            <label class="choice"><input type="checkbox" name="kind" value="suggestion">New workflow suggestions</label>
+            <label class="choice"><input type="checkbox" name="kind" value="completed">Completed tasks</label>
+            <label class="choice"><input type="checkbox" name="kind" value="failed">Failed tasks</label>
+            <label class="choice"><input type="checkbox" name="kind" value="paused">Paused tasks</label>
+            <label class="choice"><input type="checkbox" name="kind" value="cancelled">Cancelled tasks</label>
+          </fieldset>
+          <fieldset>
+            <legend>Quiet hours</legend>
+            <div class="form-row">
+              <label for="quiet-start">From <input id="quiet-start" type="time" required></label>
+              <label for="quiet-end">Until <input id="quiet-end" type="time" required></label>
+            </div>
+            <p class="hint">Same times turn off quiet hours. Saving uses this device’s time zone.</p>
+          </fieldset>
+        </details>
+        <button type="submit" class="secondary">Save notification settings</button>
+      </form>
+      <section id="voice-panel" class="panel stack next quiet-panel" aria-labelledby="voice-title" hidden>
+        <h2 id="voice-title">Voice</h2>
+        <label class="choice"><input id="wake-switch" type="checkbox">Listen for “Hey Baby”</label>
+        <p id="wake-hint" class="hint">Say it, then give your command. Listening stays on this phone.</p>
+        <div class="button-row"><button type="button" id="connection-change" class="secondary quiet">Change Mac connection</button></div>
+        <div class="button-row"><button type="button" id="share-apps" class="secondary quiet">Show my phone apps on my Mac</button></div>
+        <p id="share-apps-status" class="hint" role="status" hidden></p>
+        <details id="phone-attach" class="panel stack quiet-panel" hidden>
+          <summary>Apps the agent may use</summary>
+          <p class="hint">Connect an app so the agent can use it for your commands. Most run in the background on your Mac. Apps you do not connect stay untouched.</p>
+          <p id="phone-attach-status" class="hint" role="status" hidden></p>
+          <ul id="phone-attach-list" class="rows" aria-label="Phone apps you can attach"></ul>
+        </details>
+      </section>
+      <section id="mac-voice-panel" class="panel stack next quiet-panel" aria-labelledby="mac-voice-title" hidden>
+        <h2 id="mac-voice-title">Voice on your Mac</h2>
+        <label class="choice"><input id="mac-listener" type="checkbox">Listen for “Hey Baby” on this Mac</label>
+        <p class="hint">Works only with the lid open: a MacBook switches off its microphone when the lid is closed. With the lid closed, use Hey Baby on your phone.</p>
+        <p id="mac-listener-state" class="hint" role="status" hidden></p>
+      </section>
+      <section class="panel stack next quiet-panel" aria-labelledby="digest-title">
+        <h2 id="digest-title">Digests</h2>
+        <p class="hint">A summary of this device’s tasks in Inbox. Push alerts are optional.</p>
+        <form id="digest-form" class="stack">
+          <label class="choice"><input type="checkbox" id="digest-daily">Daily digest</label>
+          <label class="choice"><input type="checkbox" id="digest-weekly">Weekly digest</label>
+          <label for="digest-time">Delivery time</label>
+          <input id="digest-time" type="time" value="09:00" required>
+          <p id="digest-zone" class="hint"></p>
+          <button id="digest-save" type="submit" class="secondary" disabled>Save digest settings</button>
+        </form>
+        <p id="digest-status" class="hint" role="status" hidden></p>
+        <p id="digest-error" class="error" role="alert" hidden></p>
+      </section>
+      <section class="panel stack next quiet-panel" aria-labelledby="device-title">
+        <h2 id="device-title">Pairing and access</h2>
+        <p class="hint">Use the Mac to revoke this device’s access.</p>
+        <div class="button-row">
+          <button type="button" id="forget" class="secondary">Forget pairing on this device</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <div id="drawer" class="drawer" data-label="Personal Agent" hidden>
+    <p id="drawer-connection" data-drawer-footer>Connecting…</p>
+  </div>
+</body>
+</html>

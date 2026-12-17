@@ -1,0 +1,103 @@
+Notes: /System/Applications/Notes.app
+  dictionary 8575 characters, 16 tools
+  read list_accounts
+  read count_accounts
+  act  make_account
+  act  irreversible delete_account
+  read list_folders
+  read count_folders
+  act  make_folder
+  act  irreversible delete_folder
+  read list_notes
+  read count_notes
+  act  make_note
+  act  irreversible delete_note
+  read list_attachments
+  read count_attachments
+  act  irreversible delete_attachment
+  act  front open_note_location
+Calendar: /System/Applications/Calendar.app
+  dictionary 14406 characters, 22 tools
+  read list_calendars
+  read count_calendars
+  act  make_calendar
+  read list_display_alarms
+  read count_display_alarms
+  act  make_display_alarm
+  read list_mail_alarms
+  read count_mail_alarms
+  act  make_mail_alarm
+  read list_sound_alarms
+  read count_sound_alarms
+  act  make_sound_alarm
+  read list_open_file_alarms
+  read count_open_file_alarms
+  act  make_open_file_alarm
+  read list_attendees
+  read count_attendees
+  read list_events
+  read count_events
+  act  make_event
+  act  reload_calendars
+  act  geturl
+Finder: /System/Library/CoreServices/Finder.app
+  dictionary 42546 characters, 30 tools
+  read list_items
+  read count_items
+  act  make_item
+  read list_containers
+  read count_containers
+  act  make_container
+  read list_disks
+  read count_disks
+  act  make_disk
+  act  irreversible delete_disk
+  read list_trash_objects
+  read count_trash_objects
+  act  make_trash_object
+  read list_files
+  read count_files
+  act  make_file
+  read list_alias_files
+  read count_alias_files
+  act  make_alias_file
+  read list_application_files
+  read count_application_files
+  act  make_application_file
+  act  irreversible delete_application_file
+  read list_internet_location_files
+  read count_internet_location_files
+  act  irreversible quit
+  act  copy
+  act  irreversible restart
+  act  irreversible shut_down
+  act  sleep
+Reminders: /System/Applications/Reminders.app
+  dictionary 7830 characters, 11 tools
+  read list_accounts
+  read count_accounts
+  act  irreversible delete_account
+  read list_lists
+  read count_lists
+  act  make_list
+  act  irreversible delete_list
+  read list_reminders
+  read count_reminders
+  act  make_reminder
+  act  irreversible delete_reminder
+Safari: /Applications/Safari.app
+  dictionary 8710 characters, 14 tools
+  read list_windows
+  read count_windows
+  act  make_window
+  read list_documents
+  read count_documents
+  act  make_document
+  read list_tabs
+  read count_tabs
+  act  make_tab
+  act  add_reading_list_item
+  act  do_javascript
+  act  irreversible email_contents
+  read search_the_web
+  read front show_bookmarks
